@@ -1,0 +1,1942 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Penyelesai Rubik</title>
+<style>
+:root{--bg:#f3f5f9;--card:#fff;--ink:#171b26;--mute:#5b6477;--line:#d9dee8;--acc:#3346d3;--accink:#fff;--soft:#e9ecfb;--warn:#fdecec;--warnink:#8f1d1d;--net:#2a2f3b}
+@media (prefers-color-scheme:dark){:root{--bg:#10131a;--card:#191d27;--ink:#eceff6;--mute:#a2abbd;--line:#2e3544;--acc:#8797ff;--accink:#0d1020;--soft:#252c4a;--warn:#3b1b1f;--warnink:#ffc2c2;--net:#0a0c11}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:18px 16px 8px;max-width:1160px;margin:0 auto}h1{margin:0;font-size:26px;letter-spacing:-.5px}header p{margin:2px 0 10px;color:var(--mute)}
+.steps{display:flex;gap:6px;list-style:none;padding:0;margin:0;flex-wrap:wrap}.steps li{padding:4px 12px;border-radius:99px;border:1px solid var(--line);color:var(--mute);font-size:13px}.steps li.on{background:var(--acc);border-color:var(--acc);color:var(--accink);font-weight:700}
+main{max-width:1160px;margin:0 auto;padding:8px 16px 60px}
+h2{margin:0;font-size:18px}h3{font-size:15px;margin:14px 0 8px}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn,.chip{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 14px}.chip{padding:4px 11px;font-size:13.5px;border-radius:8px}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:var(--accink);font-weight:700}.btn.big{font-size:17px;padding:12px 26px}
+.chip.on{background:var(--acc);border-color:var(--acc);color:var(--accink)}.chip.done:not(.on){background:var(--soft)}.chip.used{opacity:.45}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.cat,.panel,.resume{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0}
+.cat p{margin:0 0 12px;color:var(--mute)}.resume{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap;border-color:var(--acc)}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.grid.small{grid-template-columns:repeat(auto-fill,minmax(76px,1fr))}
+.tile{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:14px 8px;font-weight:700}.tile:hover{border-color:var(--acc);background:var(--soft)}
+.hold{background:var(--soft);border-radius:12px;padding:12px 14px;margin:0 0 12px}
+.palette{display:flex;flex-wrap:wrap;gap:8px;position:sticky;top:0;background:var(--card);padding:8px 0;z-index:3}
+.sw{display:flex;align-items:center;gap:7px;border:2px solid var(--line);background:var(--card);border-radius:12px;padding:5px 10px 5px 6px}
+.sw i{width:28px;height:28px;border-radius:7px;border:1px solid #0006;display:block}.sw i.er{background:repeating-linear-gradient(45deg,#8a909c 0 5px,#c3c7d0 5px 10px)}.sw small{color:var(--mute);min-width:2ch}
+.sw.on{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc)}.sw.full small{color:#168a45;font-weight:700}.sw.over small{color:#d62a2a;font-weight:700}
+.left{color:var(--mute);margin:6px 0}
+.board{margin:10px 0}.net{display:block;width:100%;max-height:64vh;touch-action:none;user-select:none;background:var(--net);border-radius:14px}
+.st{stroke:#101114;stroke-width:1.2px;vector-effect:non-scaling-stroke;cursor:pointer}.st.empty{opacity:.75}.outline{fill:none;stroke:#fff;stroke-width:2px;vector-effect:non-scaling-stroke;pointer-events:none;opacity:.8}
+.flabel{fill:#fff;text-anchor:middle;dominant-baseline:central;font-weight:800;paint-order:stroke;stroke:#000;stroke-width:.14em;pointer-events:none}
+.nlabel{fill:#fff;text-anchor:middle;dominant-baseline:central;font-weight:700;cursor:pointer}
+.st.gearcell{stroke-width:3px}.st.cur{stroke:#ff2d95;stroke-width:5px}
+.ftab small{display:block;font-size:11px;opacity:.75}.ftab{line-height:1.2}
+details{margin:12px 0}summary{cursor:pointer;color:var(--acc);font-weight:600}
+.edit,.modopts{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;align-items:center}.modopts>b{width:100%}
+.edit label{display:flex;gap:5px;align-items:center}.edit input[type=text]{width:110px;border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:3px 7px}
+select{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:4px 8px}
+.dot{display:inline-block;width:14px;height:14px;border-radius:4px;border:1px solid #0007;vertical-align:-2px;margin-right:3px}
+.choices{display:flex;flex-wrap:wrap;gap:8px}
+.pick{border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:6px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;max-width:140px}.pick.on{border-color:#ff2d95;box-shadow:0 0 0 2px #ff2d95}.pick.used{opacity:.4}
+.thumb{width:96px;height:96px;pointer-events:none;display:block}
+.cube3d{width:100%;height:min(62vh,520px);display:block;touch-action:none;cursor:grab;background:radial-gradient(circle at 50% 40%,#4a5266,#232836);border-radius:16px}
+.clocks{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}figure{margin:0;text-align:center}figcaption{font-weight:700;margin-bottom:6px}
+.clock{width:min(330px,84vw)}.dial{cursor:pointer}.hour{text-anchor:middle;font-weight:800;fill:#111}.pin{text-anchor:middle;fill:#fff;font-weight:800;pointer-events:none}.pin.up{fill:#111}
+.clocks figure.on{outline:3px solid var(--acc);border-radius:14px;padding:6px}
+.sq{width:min(340px,84vw);display:block;margin:auto}.sqbg{fill:var(--net)}.cut{stroke:#ff3b3b;stroke-width:.045;stroke-dasharray:.1 .06}.arc{fill:none;stroke:#ff2d95;stroke-width:.09;stroke-linecap:round}.head{fill:#ff2d95}
+.pick .sq{width:52px;height:52px}
+.htmlview .sq{width:min(260px,80vw)}.htmlview{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;min-height:300px}.mini{opacity:.7}.mini .clock{width:min(170px,50vw)}.midnote{text-align:center;font-weight:700}
+.solvegrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:840px){.solvegrid{grid-template-columns:minmax(0,1fr)}.cube3d{height:48vh}}
+#progresswrap,#barwrap{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin:8px 0}#progress,#bar{height:100%;background:var(--acc);width:0}
+#stage{font-weight:700;color:var(--acc)}#count{color:var(--mute);font-size:13.5px}
+#mtitle{font-size:21px;font-weight:800;line-height:1.3;margin:10px 0 4px}#msub{margin:0 0 10px}
+#code{display:inline-block;font:800 26px ui-monospace,Menlo,Consolas,monospace;background:var(--soft);border-radius:10px;padding:4px 16px;min-width:3ch;text-align:center}
+.nav{display:grid;grid-template-columns:auto 1fr 2fr;gap:8px;margin:12px 0}.nav .btn{padding:12px}
+#stages{padding:0;margin:8px 0;list-style:none;max-height:300px;overflow:auto}.stagebtn{width:100%;display:flex;justify-content:space-between;gap:10px;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:7px 8px}#stages li.on .stagebtn{background:var(--soft)}.stagebtn small{color:var(--mute);white-space:nowrap}
+#error{background:var(--warn);color:var(--warnink);border-radius:12px;padding:12px 14px;margin:12px 0;font-weight:600}
+.actions{position:sticky;bottom:0;background:var(--bg);padding:10px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid var(--line);z-index:4}.actions .grow{flex:1}
+#busy{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}#busy>div{background:var(--card);border-radius:16px;padding:22px;width:min(420px,100%)}
+input[type=number]{width:90px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media (max-width:600px){.actions{gap:6px;padding:8px 0}.actions .btn{font-size:13px;padding:8px 10px}.actions .grow{display:none}.actions .btn.big{flex:1 0 100%;font-size:16px;padding:11px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Penyelesai Rubik</h1>
+  <p>Pilih rubikmu, isi warnanya, lalu ikuti langkahnya satu per satu. Berjalan di perangkatmu sendiri tanpa internet.</p>
+  <ol class="steps"><li data-s="pick">1. Pilih rubik</li><li data-s="input">2. Isi warna</li><li data-s="solve">3. Ikuti langkah</li></ol>
+</header>
+<main>
+  <div id="pick"></div>
+  <div id="input" hidden>
+    <div class="row"><button class="btn" id="back1">‹ Ganti rubik</button><h2 id="itile"></h2></div>
+    <div class="panel" id="ibody"></div>
+    <div id="error" role="alert" hidden></div>
+    <div class="actions"><button class="btn" id="brandom">Isi acak (untuk mencoba)</button><button class="btn" id="bsolved">Isi posisi selesai</button><button class="btn" id="bclear">Kosongkan</button><span class="grow"></span><button class="btn primary big" id="bstart">▶ Mulai</button></div>
+  </div>
+  <div id="solve" hidden>
+    <div class="row"><button class="btn" id="back2">‹ Ubah warna</button><button class="btn" id="home2">Pilih rubik lain</button><h2 id="stitle"></h2></div>
+    <div id="progresswrap"><div id="progress"></div></div>
+    <div class="solvegrid">
+      <div><div id="viewer"></div>
+        <div class="row" id="camrow"><button class="btn" id="breset">Kembalikan sudut pandang</button><label><input type="checkbox" id="optlabel" checked> Nama sisi</label><label><input type="checkbox" id="opthl" checked> Sorot lapisan yang diputar</label></div>
+      </div>
+      <div>
+        <div class="panel" style="margin-top:0">
+          <div id="stage"></div><div id="count"></div>
+          <div id="mtitle" aria-live="polite"></div><p id="msub"></p><span id="code"></span>
+          <div class="nav"><button class="btn" id="bfirst" title="Ke awal">⏮</button><button class="btn" id="bprev">◀ Mundur</button><button class="btn primary" id="bnext">Sudah diputar, lanjut ▶</button></div>
+          <div class="row"><button class="btn" id="breplay">↻ Ulangi animasi</button><button class="btn" id="bauto">⏵ Putar otomatis</button>
+            <label>Kecepatan <select id="speed"><option value="1400">Pelan</option><option value="700" selected>Sedang</option><option value="300">Cepat</option></select></label></div>
+          <div class="row" id="chips"></div>
+          <div class="row"><label>Lompat ke langkah <input type="number" id="jumpnum" min="1" value="1"></label><button class="btn" id="bjump">Buka</button></div>
+        </div>
+        <div class="panel"><h2>Daftar tahap</h2><ul id="stages"></ul></div>
+        <details class="panel"><summary>Cara membaca langkah</summary>
+          <p><b>Searah jarum jam</b> selalu dilihat dari sisi yang disebut, seolah sisi itu menghadap wajahmu. Panah merah muda menunjukkan arah putar. Selama mengikuti langkah, posisi pegang (Atas dan Depan) jangan diubah; kalau perlu melihat sisi belakang, gambarnya saja yang berputar.</p>
+          <p>Kode kubus: R Kanan, L Kiri, U Atas, D Bawah, F Depan, B Belakang. Tanda <b>'</b> berarti berlawanan jarum jam, angka <b>2</b> di belakang berarti dua kali. Angka di depan (misalnya <b>3R</b>) berarti hanya lapisan ke-3 dari sisi Kanan.</p>
+          <p>Di komputer, tombol panah kanan dan kiri pada keyboard juga bisa dipakai.</p></details>
+      </div>
+    </div>
+  </div>
+</main>
+<div id="busy" hidden><div><b id="busytext"></b><div id="barwrap"><div id="bar"></div></div><button class="btn" id="cancel">Batalkan</button></div></div>
+<script id="core">
+'use strict';
+/* ===== Mesin geometri ===== */
+const V = {
+  add:(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],
+  sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],
+  mul:(a,s)=>[a[0]*s,a[1]*s,a[2]*s],
+  dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],
+  cross:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],
+  len:a=>Math.hypot(a[0],a[1],a[2]),
+  norm:a=>{const l=Math.hypot(a[0],a[1],a[2]);return [a[0]/l,a[1]/l,a[2]/l];},
+  avg:ps=>{const s=[0,0,0];for(const p of ps){s[0]+=p[0];s[1]+=p[1];s[2]+=p[2];}return V.mul(s,1/ps.length);},
+  rot:(p,ax,ang)=>{const c=Math.cos(ang),s=Math.sin(ang),d=V.dot(ax,p)*(1-c),x=V.cross(ax,p);
+    return [p[0]*c+x[0]*s+ax[0]*d,p[1]*c+x[1]*s+ax[1]*d,p[2]*c+x[2]*s+ax[2]*d];}
+};
+/* Potong poligon cembung: sisakan sisi dot(n,p)<=h */
+function clipPoly(poly,n,h){
+  const out=[];
+  for(let i=0;i<poly.length;i++){
+    const a=poly[i],b=poly[(i+1)%poly.length],da=V.dot(n,a)-h,db=V.dot(n,b)-h;
+    if(da<=1e-9)out.push(a);
+    if((da<-1e-9&&db>1e-9)||(da>1e-9&&db<-1e-9))out.push(V.add(a,V.mul(V.sub(b,a),da/(da-db))));
+  }
+  return out;
+}
+/* Puzzle = daftar stiker + daftar lapisan yang bisa diputar */
+class Puzzle{
+  constructor(id){this.id=id;this.stickers=[];this.layers=[];this.faces=[];}
+  addSticker(poly,face){this.stickers.push({poly,face,c:V.avg(poly)});return this.stickers.length-1;}
+  /* axis: arah keluar sisi acuan; lapisan = stiker dengan lo<dot<hi ; order: banyak posisi per putaran penuh */
+  addLayer(o){o.axis=V.norm(o.axis);this.layers.push(o);return this.layers.length-1;}
+  angle(li,k){const L=this.layers[li];if(k>L.order/2)k-=L.order;return -2*Math.PI*k/L.order;}
+  members(li){
+    const L=this.layers[li];
+    if(!L.src){const m=[];this.stickers.forEach((s,i)=>{const d=V.dot(L.axis,s.c);if(d>L.lo&&d<L.hi)m.push(i);});L.src=m;}
+    return L.src;
+  }
+  perm(li,k){
+    const L=this.layers[li];
+    if(!L.perms){
+      const src=this.members(li),a=-2*Math.PI/L.order,one=new Int32Array(this.stickers.length).fill(-1);
+      for(const s of src){
+        const p=V.rot(this.stickers[s].c,L.axis,a);let best=-1,bd=1e9;
+        for(const t of src){const q=this.stickers[t].c,d=(p[0]-q[0])**2+(p[1]-q[1])**2+(p[2]-q[2])**2;if(d<bd){bd=d;best=t;}}
+        if(bd>1e-4)throw new Error('Geometri tidak cocok '+this.id+' lapisan '+li+' '+bd);
+        one[s]=best;
+      }
+      L.perms=[null,Int32Array.from(src,s=>one[s])];
+      for(let j=2;j<L.order;j++)L.perms.push(Int32Array.from(L.perms[j-1],d=>one[d]));
+    }
+    return L.perms[k];
+  }
+  apply(state,li,k){
+    k%=this.layers[li].order;if(k<0)k+=this.layers[li].order;if(!k)return state;
+    const dst=this.perm(li,k),src=this.layers[li].src,tmp=src.map(s=>state[s]);
+    for(let i=0;i<src.length;i++)state[dst[i]]=tmp[i];
+    return state;
+  }
+  run(state,moves){for(const m of moves)this.apply(state,m[0],m[1]);return state;}
+  solved(){return this.stickers.map(s=>s.face);}
+  invert(moves){return moves.slice().reverse().map(m=>[m[0],this.layers[m[0]].order-m[1]]);}
+  /* gabungkan gerakan beruntun pada lapisan yang sama (sejajar boleh dilompati) */
+  simplify(moves){
+    const out=[];
+    for(const [li,k0] of moves){
+      const L=this.layers[li];let k=((k0%L.order)+L.order)%L.order;if(!k)continue;
+      let j=out.length-1,done=false;
+      while(j>=0){
+        const M=this.layers[out[j][0]];
+        if(out[j][0]===li){const s=(out[j][1]+k)%L.order;if(s)out[j]=[li,s];else out.splice(j,1);done=true;break;}
+        if(L.group===undefined||M.group!==L.group)break;
+        j--;
+      }
+      if(!done)out.push([li,k]);
+    }
+    return out;
+  }
+}
+/* ===== Definisi puzzle yang bentuknya tetap ===== */
+const CUBE_FACES=[
+ {key:'U',name:'Atas',n:[0,1,0],r:[1,0,0],d:[0,0,1],color:0},
+ {key:'R',name:'Kanan',n:[1,0,0],r:[0,0,-1],d:[0,-1,0],color:1},
+ {key:'F',name:'Depan',n:[0,0,1],r:[1,0,0],d:[0,-1,0],color:2},
+ {key:'D',name:'Bawah',n:[0,-1,0],r:[1,0,0],d:[0,0,-1],color:3},
+ {key:'L',name:'Kiri',n:[-1,0,0],r:[0,0,1],d:[0,-1,0],color:4},
+ {key:'B',name:'Belakang',n:[0,0,-1],r:[-1,0,0],d:[0,-1,0],color:5}];
+const CUBE_COLORS=[['Putih','#f4f4f0'],['Merah','#d62a2a'],['Hijau','#17a34a'],['Kuning','#ffd500'],['Oranye','#ff7a00'],['Biru','#1858d8']];
+const AXFACE=[[1,4],[0,3],[2,5]]; /* sumbu x,y,z -> [sisi positif, sisi negatif] */
+
+function makeCuboid(nx,ny,nz){
+  const P=new Puzzle('box'+nx+'x'+ny+'x'+nz),dim=[nx,ny,nz];
+  P.dim=dim;P.colors=CUBE_COLORS;
+  CUBE_FACES.forEach((F,fi)=>{
+    const size=v=>Math.abs(V.dot(v,dim)),cols=size(F.r),rows=size(F.d),h=size(F.n)/2;
+    P.faces.push({name:F.name,key:F.key,n:F.n,r:F.r,d:F.d,rows,cols,start:P.stickers.length,color:F.color});
+    for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+      const c=V.add(V.mul(F.n,h),V.add(V.mul(F.r,x-(cols-1)/2),V.mul(F.d,y-(rows-1)/2)));
+      const q=[[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]].map(([a,b])=>V.add(c,V.add(V.mul(F.r,a),V.mul(F.d,b))));
+      const i=P.addSticker(q,fi);const s=P.stickers[i];s.n=F.n;s.cubie=V.sub(c,V.mul(F.n,.5));
+    }
+  });
+  P.layerAt=[{},{},{}];
+  for(let a=0;a<3;a++){
+    const n=dim[a],order=dim[(a+1)%3]===dim[(a+2)%3]?4:2;
+    if(n<2)continue;
+    for(let l=0;l<n;l++){
+      const pos=l>=(n-1)/2,fi=AXFACE[a][pos?0:1],d=pos?n-1-l:l,axis=CUBE_FACES[fi].n;
+      let lo=n/2-d-1,hi=d===0?n/2+1:n/2-d;if(d===n-1)lo=-n/2-1;
+      P.layerAt[a][l]=P.addLayer({axis,lo:lo+1e-6,hi:hi-1e-6+(d===0?0:0),order,group:a,face:fi,depth:d,n,ax:a,pos:l});
+    }
+  }
+  /* indeks lapisan menurut sisi & kedalaman */
+  P.L=(fi,d=0)=>{const a=[1,0,2,1,0,2][fi],n=dim[a],positive=fi<3,l=positive?n-1-d:d;
+    return P.layerAt[a][l];};
+  /* konversi putaran "searah jarum jam dari sisi fi" ke k lapisan */
+  P.mv=(fi,d,k)=>{const li=P.L(fi,d),L=P.layers[li];return [li,L.face===fi?((k%L.order)+L.order)%L.order:((-k%L.order)+L.order)%L.order];};
+  return P;
+}
+
+const MINX_COLORS=[['Putih','#f4f4f0'],['Merah','#d62a2a'],['Hijau Tua','#0b7a3b'],['Ungu','#7b2fbe'],['Kuning','#ffd500'],['Biru Tua','#1545c4'],
+ ['Abu-abu','#8d939c'],['Krem','#f2dfa7'],['Biru Muda','#58c8ff'],['Pink','#ff7ac0'],['Oranye','#ff7a00'],['Hijau Muda','#8be234']];
+const MINX_NAMES=['Atas','Depan','Kanan','Belakang-Kanan','Belakang-Kiri','Kiri','Bawah','Belakang (bawah)','Belakang-Kiri Bawah','Depan-Kiri Bawah','Depan-Kanan Bawah','Belakang-Kanan Bawah'];
+function makeMinx(N){
+  const P=new Puzzle('minx'+N);P.colors=MINX_COLORS;P.N=N;
+  const el=Math.atan(.5),ring=az=>[Math.cos(el)*Math.sin(az),Math.sin(el),Math.cos(el)*Math.cos(az)];
+  const nr=[[0,1,0]];for(const a of [0,72,144,216,288])nr.push(ring(a*Math.PI/180));
+  nr.push([0,-1,0]);for(const a of [0,72,144,216,288])nr.push(V.mul(ring(a*Math.PI/180),-1));
+  /* titik sudut = perpotongan 3 bidang */
+  const H=2.2,verts=[];
+  for(let i=0;i<12;i++)for(let j=i+1;j<12;j++)for(let k=j+1;k<12;k++){
+    const a=nr[i],b=nr[j],c=nr[k],det=V.dot(a,V.cross(b,c));if(Math.abs(det)<1e-6)continue;
+    const p=V.mul(V.add(V.add(V.cross(b,c),V.cross(c,a)),V.cross(a,b)),H/det);
+    if(nr.every(n=>V.dot(n,p)<=H+1e-6))verts.push({p,f:[i,j,k]});
+  }
+  const edgeLen=Math.min(...verts.slice(1).map(v=>V.len(V.sub(v.p,verts[0].p))));
+  const sinT=Math.sqrt(1-.2); /* sudut antar bidang bersebelahan */
+  const m=N===2?1:(N-1)/2,step=[0,.29,.19,.135][m]*edgeLen,delta=[];for(let k=1;k<=m;k++)delta.push(k*step);
+  nr.forEach((n,f)=>{
+    const vs=verts.filter(v=>v.f.includes(f)),ctr=V.mul(n,H);
+    const e1=V.norm(V.sub(vs[0].p,ctr)),e2=V.cross(n,e1);
+    vs.sort((a,b)=>Math.atan2(V.dot(V.sub(a.p,ctr),e2),V.dot(V.sub(a.p,ctr),e1))-Math.atan2(V.dot(V.sub(b.p,ctr),e2),V.dot(V.sub(b.p,ctr),e1)));
+    P.faces.push({name:MINX_NAMES[f],key:String(f),n,color:f,start:P.stickers.length,verts:vs.map(v=>v.p),center:ctr});
+    const add=poly=>{const i=P.addSticker(poly,f);P.stickers[i].n=n;return i;};
+    if(N===2){
+      for(let i=0;i<5;i++){const v=vs[i].p,a=vs[(i+4)%5].p,b=vs[(i+1)%5].p;
+        const i2=add([v,V.avg([v,b]),ctr,V.avg([v,a])]);P.stickers[i2].vert=v;}
+    }else{
+      const pent=vs.map(v=>v.p),edges=[];
+      for(let i=0;i<5;i++){const a=pent[i],b=pent[(i+1)%5];let u=V.norm(V.cross(n,V.sub(b,a)));
+        if(V.dot(u,V.sub(ctr,a))<0)u=V.mul(u,-1);edges.push({u,o:V.dot(u,a)});}
+      const cell=idx=>{let q=pent;
+        for(let i=0;i<5;i++){const {u,o}=edges[i],a=idx[i];
+          if(a>0)q=clipPoly(q,V.mul(u,-1),-(o+delta[a-1]));
+          if(a<m)q=clipPoly(q,u,o+delta[a]);}
+        add(q);};
+      cell([m,m,m,m,m]);
+      for(let i=0;i<5;i++){
+        for(let x=0;x<m;x++){const id=[m,m,m,m,m];id[i]=x;cell(id);}
+        for(let x=0;x<m;x++)for(let y=0;y<m;y++){const id=[m,m,m,m,m];id[i]=x;id[(i+1)%5]=y;cell(id);}
+      }
+    }
+  });
+  for(let f=0;f<12;f++){
+    const n=nr[f],opp=f<6?f+6:f-6;
+    for(let k=0;k<m;k++){
+      let lo,hi;
+      if(N===2){
+        const own=P.faces[f].verts;let inMin=1e9,outMax=-1e9;
+        for(const s of P.stickers){const on=own.some(v=>V.len(V.sub(v,s.vert))<1e-5),d=V.dot(n,s.c);
+          if(on)inMin=Math.min(inMin,d);else outMax=Math.max(outMax,d);}
+        if(inMin<=outMax)throw new Error('kilominx');lo=(inMin+outMax)/2;hi=H+1;
+      }else{lo=H-delta[k]*sinT;hi=k===0?H+1:H-delta[k-1]*sinT;}
+      P.addLayer({axis:n,lo,hi,order:5,group:Math.min(f,opp),face:f,depth:k});
+    }
+  }
+  P.depths=m;P.L=(f,d=0)=>f*m+d;
+  return P;
+}
+
+const PYRA_COLORS=[['Hijau','#17a34a'],['Biru','#1858d8'],['Merah','#d62a2a'],['Kuning','#ffd500']];
+function makePyraminx(){
+  const P=new Puzzle('pyraminx');P.colors=PYRA_COLORS;
+  const S=2.6,r=Math.sqrt(8)/3,az=a=>[r*Math.sin(a*Math.PI/180),-1/3,r*Math.cos(a*Math.PI/180)];
+  const vt={U:[0,1,0],L:az(-60),R:az(60),B:az(180)};P.vt=vt;
+  const faces=[['Depan','U','L','R'],['Kanan','U','R','B'],['Kiri','U','B','L'],['Bawah','L','B','R']];
+  faces.forEach(([name,a,b,c],fi)=>{
+    const A=V.mul(vt[a],S),B=V.mul(vt[b],S),C=V.mul(vt[c],S),n=V.norm(V.avg([A,B,C]));
+    P.faces.push({name,key:name,n,color:fi,start:P.stickers.length,verts:[A,B,C],vnames:[a,b,c]});
+    const pt=(i,j)=>V.add(A,V.add(V.mul(V.sub(B,A),(i-j)/3),V.mul(V.sub(C,A),j/3)));
+    for(let i=0;i<3;i++)for(let j=0;j<=2*i;j++){
+      const k=j>>1,q=j%2===0?[pt(i,k),pt(i+1,k),pt(i+1,k+1)]:[pt(i,k),pt(i+1,k+1),pt(i,k+1)];
+      const s=P.addSticker(q,fi);P.stickers[s].n=n;
+    }
+  });
+  P.layerId={};
+  ['U','L','R','B'].forEach((v,g)=>{
+    P.layerId[v]=P.addLayer({axis:vt[v],lo:S/9,hi:9,order:3,group:g,vert:v,tip:false});
+    P.layerId[v.toLowerCase()]=P.addLayer({axis:vt[v],lo:S*5/9,hi:9,order:3,group:g,vert:v,tip:true});
+  });
+  return P;
+}
+
+const SKEWB_CORNERS={R:[1,-1,-1],L:[-1,-1,1],U:[-1,1,-1],B:[-1,-1,-1]};
+function makeSkewb(){
+  const P=new Puzzle('skewb');P.colors=CUBE_COLORS;
+  CUBE_FACES.forEach((F,fi)=>{
+    P.faces.push({name:F.name,key:F.key,n:F.n,r:F.r,d:F.d,color:F.color,start:P.stickers.length});
+    const p=(a,b)=>V.add(V.mul(F.n,1.5),V.add(V.mul(F.r,a*1.5),V.mul(F.d,b*1.5)));
+    const add=q=>{const i=P.addSticker(q,fi);P.stickers[i].n=F.n;};
+    add([p(0,-1),p(1,0),p(0,1),p(-1,0)]);
+    for(const [a,b] of [[-1,-1],[1,-1],[1,1],[-1,1]])add([p(a,b),p(0,b),p(a,0)]);
+  });
+  P.layerId={};
+  Object.entries(SKEWB_CORNERS).forEach(([k,v],g)=>{P.layerId[k]=P.addLayer({axis:v,lo:0,hi:9,order:3,group:g,name:k});});
+  return P;
+}
+/* ===== Pencari dua arah untuk puzzle kecil + validasi ===== */
+class UserError extends Error{}
+function fullPerm(P,m){const n=P.stickers.length,a=new Int32Array(n);for(let i=0;i<n;i++)a[i]=i;
+  const L=P.layers[m[0]],d=P.perm(m[0],m[1]),s=L.src;for(let i=0;i<s.length;i++)a[s[i]]=d[i];return a;}
+const keyOf=a=>String.fromCharCode.apply(null,a);
+/* perms: daftar permutasi (asal->tujuan). Hasil: daftar indeks gerakan, atau null */
+function bidir(perms,start,goal,limit=2500000,maxDepth=99){
+  let depth=0;
+  const n=start.length,inv=perms.map(p=>{const q=new Int32Array(n);p.forEach((d,s)=>q[d]=s);return q;});
+  const A={map:new Map([[keyOf(start),null]]),front:[start],p:perms},B={map:new Map([[keyOf(goal),null]]),front:[goal],p:inv};
+  if(keyOf(start)===keyOf(goal))return [];
+  const walk=(S,k)=>{const out=[];let e;while((e=S.map.get(k))){out.push(e[1]);k=e[0];}return out;};
+  while(A.front.length&&B.front.length&&A.map.size+B.map.size<limit&&depth++<maxDepth){
+    const S=A.front.length<=B.front.length?A:B,O=S===A?B:A,next=[];
+    for(const st of S.front){
+      const k=keyOf(st);
+      for(let m=0;m<S.p.length;m++){
+        const p=S.p[m],t=new Array(n);for(let i=0;i<n;i++)t[p[i]]=st[i];
+        const tk=keyOf(t);if(S.map.has(tk))continue;S.map.set(tk,[k,m]);
+        if(O.map.has(tk))return walk(A,tk).reverse().concat(walk(B,tk));
+        next.push(t);
+      }
+    }
+    S.front=next;
+  }
+  return null;
+}
+function searchMoves(P,state,goal,moves,maxDepth){
+  const r=bidir(moves.map(m=>fullPerm(P,m)),state,goal,2500000,maxDepth);
+  if(!r)throw new UserError('Posisi warna ini tidak mungkin tercapai pada rubik asli. Periksa lagi warna setiap blok (biasanya ada satu keping yang terbalik atau terpelintir saat diisi).');
+  return r.map(i=>moves[i]);
+}
+/* kelompokkan stiker menjadi keping: stiker satu keping selalu ikut lapisan yang sama */
+function pieces(P){
+  if(P._pieces)return P._pieces;
+  const sig=P.stickers.map(()=>'');
+  P.layers.forEach((L,li)=>{for(const s of P.members(li))sig[s]+=li+',';});
+  const g={};sig.forEach((k,i)=>(g[k]=g[k]||[]).push(i));
+  return P._pieces=Object.values(g);
+}
+function colorName(P,c){return P.colors[c][0];}
+function checkCounts(P,state){
+  const want={},got={};P.solved().forEach(f=>want[f]=(want[f]||0)+1);
+  state.forEach(c=>got[c]=(got[c]||0)+1);
+  if(state.some(c=>c<0||c===undefined))throw new UserError('Masih ada blok yang belum diberi warna.');
+  const bad=Object.keys(want).filter(c=>want[c]!==(got[c]||0));
+  if(bad.length)throw new UserError('Jumlah warna belum pas: '+bad.map(c=>colorName(P,c)+' terisi '+(got[c]||0)+' (seharusnya '+want[c]+')').join(', ')+'.');
+}
+function describePiece(P,cols){return cols.map(c=>colorName(P,c)).join(' + ');}
+function checkPieces(P,state,goal,groups){
+  const key=(st,g)=>g.map(i=>st[i]).sort((a,b)=>a-b).join(',');
+  const want={};for(const g of groups){const k=key(goal,g);want[k]=(want[k]||0)+1;}
+  for(const g of groups){const k=key(state,g);
+    if(!want[k])throw new UserError('Ada keping dengan warna '+describePiece(P,g.map(i=>state[i]))+' yang tidak mungkin ada atau terisi dua kali (sisi '+[...new Set(g.map(i=>P.faces[P.stickers[i].face].name))].join(', ')+'). Periksa lagi blok tersebut.');
+    want[k]--;}
+}
+/* skema warna dari satu sudut acuan (untuk puzzle tanpa pusat tetap) */
+function schemeFromCorner(P,state,corners,ref){
+  const near={};for(const g of corners){const cs=g.map(i=>state[i]);for(const a of cs){near[a]=near[a]||new Set();cs.forEach(b=>near[a].add(b));}}
+  const opp=c=>{const o=[0,1,2,3,4,5].filter(x=>!(near[c]&&near[c].has(x)));if(o.length!==1)throw new UserError('Warna sudut tidak konsisten. Periksa lagi warna pada blok-blok sudut.');return o[0];};
+  const OPP=[3,4,5,0,1,2],t=[-1,-1,-1,-1,-1,-1];
+  for(const s of ref){const f=P.stickers[s].face;t[f]=state[s];t[OPP[f]]=opp(state[s]);}
+  if(new Set(t).size!==6||t.includes(-1))throw new UserError('Warna sudut acuan tidak valid. Periksa lagi warna pada blok-blok sudut.');
+  return t;
+}
+const goalFrom=(P,t)=>P.stickers.map(s=>t[s.face]);
+/* ===== Solver 3x3 (algoritma dua tahap Kociemba) ===== */
+function permParity(a){const v=a.map(()=>0);let p=0;for(let i=0;i<a.length;i++){if(v[i])continue;let j=i,l=0;while(!v[j]){v[j]=1;j=a[j];l++;}p^=(l-1)&1;}return p;}
+function rankPerm(a,off,n){let r=0;for(let i=0;i<n;i++){let c=0;for(let j=i+1;j<n;j++)if(a[off+j]<a[off+i])c++;r=r*(n-i)+c;}return r;}
+function unrankPerm(r,n){const c=[];for(let i=n-1;i>=0;i--){const b=n-i;c[i]=r%b;r=Math.floor(r/b);}const pool=[...Array(n).keys()];return c.map(x=>pool.splice(x,1)[0]);}
+let K=null;
+function initK(){
+  if(K)return K;
+  const P=makeCuboid(3,3,3),by={};
+  P.stickers.forEach((s,i)=>{const k=s.cubie.map(Math.round).join();(by[k]=by[k]||[]).push(i);});
+  const corners=[],edges=[],sl=[];
+  for(const g of Object.values(by)){
+    if(g.length<2)continue;
+    const pri=i=>[0,2,1,0,2,1][P.stickers[i].face];g.sort((a,b)=>pri(a)-pri(b));
+    if(g.length===3){const n=g.map(i=>P.stickers[i].n);if(V.dot(n[0],V.cross(n[1],n[2]))<0)[g[1],g[2]]=[g[2],g[1]];corners.push(g);}
+    else (pri(g[0])===0?edges:sl).push(g);
+  }
+  edges.push(...sl);
+  K={P,corners,edges};
+  const mv=[];
+  for(let f=0;f<6;f++)for(let k=1;k<=3;k++){
+    const st=P.apply(P.stickers.map((_,i)=>i),...P.mv(f,0,k));
+    const dec=(set)=>{const p=[],o=[];set.forEach((g,pos)=>{const ids=g.map(i=>st[i]);
+      set.forEach((h,c)=>{const r=h.indexOf(ids[0]);if(r>=0){p[pos]=c;o[pos]=(g.length-r)%g.length;}});});return [p,o];};
+    const [cp,co]=dec(corners),[ep,eo]=dec(edges);mv.push({f,k,cp,co,ep,eo});
+  }
+  K.mv=mv;
+  const comb=[],mask=new Int16Array(4096).fill(-1);for(let m=0;m<4096;m++){let b=0;for(let i=0;i<12;i++)b+=m>>i&1;if(b===4){mask[m]=comb.length;comb.push(m);}}
+  K.comb=comb;K.mask=mask;
+  const table=(size,dec,step,enc,ms)=>{const t=new Int32Array(size*ms.length);for(let c=0;c<size;c++){const a=dec(c);for(let j=0;j<ms.length;j++)t[c*ms.length+j]=enc(step(a,mv[ms[j]]));}return t;};
+  const all=[...Array(18).keys()];
+  const tw=table(2187,c=>{const o=[];let s=0;for(let i=6;i>=0;i--){o[i]=c%3;s+=o[i];c=c/3|0;}o[7]=(3-s%3)%3;return o;},
+    (o,m)=>m.cp.map((from,i)=>(o[from]+m.co[i])%3),o=>{let r=0;for(let i=0;i<7;i++)r=r*3+o[i];return r;},all);
+  const fl=table(2048,c=>{const o=[];let s=0;for(let i=10;i>=0;i--){o[i]=c&1;s+=o[i];c>>=1;}o[11]=s&1;return o;},
+    (o,m)=>m.ep.map((from,i)=>(o[from]+m.eo[i])%2),o=>{let r=0;for(let i=0;i<11;i++)r=r*2+o[i];return r;},all);
+  const slc=table(495,c=>{const m=comb[c];return [...Array(12).keys()].map(i=>m>>i&1);},
+    (a,m)=>m.ep.map(from=>a[from]),a=>mask[a.reduce((s,v,i)=>s|(v<<i),0)],all);
+  const p2=[0,1,2,9,10,11,4,13,7,16];K.p2=p2;
+  const cpT=table(40320,c=>unrankPerm(c,8),(a,m)=>m.cp.map(f=>a[f]),a=>rankPerm(a,0,8),p2);
+  const epT=table(40320,c=>unrankPerm(c,8),(a,m)=>m.ep.slice(0,8).map(f=>a[f]),a=>rankPerm(a,0,8),p2);
+  const spT=table(24,c=>unrankPerm(c,4),(a,m)=>m.ep.slice(8).map(f=>a[f-8]),a=>rankPerm(a,0,4),p2);
+  const prune=(na,nb,ta,tb,nm,goal)=>{const d=new Int8Array(na*nb).fill(-1);d[goal]=0;let front=[goal],depth=0;
+    while(front.length){const nx=[];for(const s of front){const a=s/nb|0,b=s%nb;for(let j=0;j<nm;j++){const t=ta[a*nm+j]*nb+tb[b*nm+j];if(d[t]<0){d[t]=depth+1;nx.push(t);}}}front=nx;depth++;}return d;};
+  const s0=mask[0xF00];K.s0=s0;
+  Object.assign(K,{tw,fl,slc,cpT,epT,spT,
+    pTS:prune(2187,495,tw,slc,18,s0),pFS:prune(2048,495,fl,slc,18,s0),
+    pCS:prune(40320,24,cpT,spT,10,0),pES:prune(40320,24,epT,spT,10,0)});
+  return K;
+}
+/* baca 54 stiker (nilai = indeks sisi tujuan warna) menjadi keadaan keping */
+function readCubies(st){
+  const {P,corners,edges}=initK(),goal=P.solved();
+  const read=(set,label)=>{const p=[],o=[],used=new Set();
+    set.forEach((g,pos)=>{const cols=g.map(i=>st[i]),n=g.length;let found=false;
+      set.forEach((h,c)=>{for(let r=0;r<n;r++)if(h.every((x,j)=>goal[x]===cols[(j+r)%n])){p[pos]=c;o[pos]=r;found=true;}});
+      if(!found||used.has(p[pos]))throw new UserError('Ada '+label+' yang kombinasi warnanya tidak mungkin atau terisi dua kali (di sisi '+g.map(i=>P.faces[P.stickers[i].face].name).join(' / ')+'). Periksa lagi warnanya.');
+      used.add(p[pos]);});return [p,o];};
+  const [cp,co]=read(corners,'keping sudut'),[ep,eo]=read(edges,'keping tepi');
+  return {cp,co,ep,eo};
+}
+function checkCube3(c){
+  if(c.co.reduce((a,b)=>a+b,0)%3)throw new UserError('Ada satu sudut yang terpelintir (atau warnanya salah isi). Periksa lagi blok sudut. Kalau isian sudah benar, berarti ada sudut rubik yang terputar paksa.');
+  if(c.eo.reduce((a,b)=>a+b,0)%2)throw new UserError('Ada satu tepi yang terbalik (atau warnanya salah isi). Periksa lagi blok tepi.');
+  if(permParity(c.cp)!==permParity(c.ep))throw new UserError('Ada dua keping yang tertukar (atau warnanya salah isi). Periksa lagi blok sudut dan tepi.');
+}
+function solveCubies(c,timeMs=1500){
+  const k=initK(),{tw,fl,slc,cpT,epT,spT,pTS,pFS,pCS,pES,p2,mv,s0}=k;
+  const t0=Date.now();let best=null,limit=31,nodes=0,stop=false;
+  const twist=c.co.slice(0,7).reduce((r,v)=>r*3+v,0),flip=c.eo.slice(0,11).reduce((r,v)=>r*2+v,0);
+  const slice=k.mask[c.ep.reduce((s,v,i)=>s|((v>=8?1:0)<<i),0)];
+  const path=[];
+  const skip=(f,last)=>f===last||(f===(last+3)%6&&f<last);
+  function ph2(cp,ep,sp,d,last,out){
+    if(d===0)return cp===0&&ep===0&&sp===0;
+    for(let j=0;j<10;j++){const m=p2[j],f=mv[m].f;if(skip(f,last))continue;
+      const a=cpT[cp*10+j],b=epT[ep*10+j],s=spT[sp*10+j];
+      if(pCS[a*24+s]>=d||pES[b*24+s]>=d)continue;
+      out.push(m);if(ph2(a,b,s,d-1,f,out))return true;out.pop();}
+    return false;
+  }
+  function tryPhase2(){
+    let cp=c.cp,ep=c.ep;for(const m of path){const M=mv[m];cp=M.cp.map(f=>cp[f]);ep=M.ep.map(f=>ep[f]);}
+    const a=rankPerm(cp,0,8),b=rankPerm(ep,0,8),s=rankPerm(ep.slice(8).map(x=>x-8),0,4);
+    const max=Math.min(limit-path.length-1,best?12:18),h=Math.max(pCS[a*24+s],pES[b*24+s]),last=path.length?mv[path[path.length-1]].f:-9;
+    for(let d=h;d<=max;d++){const out=[];if(ph2(a,b,s,d,last,out)){best=path.concat(out);limit=best.length;return;}}
+  }
+  function ph1(t,f,s,d,last){
+    if((++nodes&4095)===0&&best&&Date.now()-t0>timeMs)stop=true;
+    if(stop)return;
+    if(d===0){if(t===0&&f===0&&s===s0){const m=path[path.length-1];if(path.length&&p2.includes(m))return;tryPhase2();if(best&&(limit<=20||Date.now()-t0>timeMs))stop=true;}return;}
+    for(let m=0;m<18;m++){const F=mv[m].f;if(skip(F,last))continue;
+      const a=tw[t*18+m],b=fl[f*18+m],x=slc[s*18+m];
+      if(pTS[a*495+x]>=d||pFS[b*495+x]>=d)continue;
+      path.push(m);ph1(a,b,x,d-1,F);path.pop();if(stop)return;}
+  }
+  for(let d=Math.max(pTS[twist*495+slice],pFS[flip*495+slice]);d<limit&&d<=20&&!stop;d++)ph1(twist,flip,slice,d,-9);
+  if(!best)throw new Error('3x3 tidak ditemukan');
+  return best.map(m=>[mv[m].f,mv[m].k]);
+}
+/* state: 54 stiker pada model makeCuboid(3,3,3) -> daftar [sisi, jumlah seperempat putaran] */
+function solve3(state,time){const c=readCubies(state);checkCube3(c);return solveCubies(c,time);}
+/* ===== Solver orbit dengan komutator 3-siklus (kubus besar & keluarga Minx) ===== */
+const gcache=new WeakMap();
+function orbitsOf(P,layers){
+  const par=P.stickers.map((_,i)=>i),find=x=>{while(par[x]!==x)x=par[x]=par[par[x]];return x;};
+  for(const li of layers){P.perm(li,1);const s=P.layers[li].src,d=P.perm(li,1);for(let i=0;i<s.length;i++)par[find(s[i])]=find(d[i]);}
+  const g={};P.stickers.forEach((_,i)=>(g[find(i)]=g[find(i)]||[]).push(i));return Object.values(g);
+}
+/* urutkan stiker satu keping mulai dari stiker s, searah */
+function pieceFrom(P,s,pc){
+  const rest=pc.filter(x=>x!==s);
+  if(rest.length===2){const a=P.stickers[s].n,b=P.stickers[rest[0]].n,c=P.stickers[rest[1]].n;if(V.dot(a,V.cross(b,c))<0)rest.reverse();}
+  return [s,...rest];
+}
+function makeOrbit(P,reps,pieceOf,depthLayers){
+  const M=reps.length,idx=new Map(reps.map((s,i)=>[s,i]));
+  const layers=depthLayers.filter(li=>P.members(li).some(s=>idx.has(s)));
+  const gens=[];
+  for(const li of layers){const L=P.layers[li];for(let k=1;k<L.order;k++){
+    const g=new Int32Array(M);for(let i=0;i<M;i++)g[i]=i;const d=P.perm(li,k),src=L.src;
+    for(let j=0;j<src.length;j++){const a=idx.get(src[j]);if(a!==undefined)g[a]=idx.get(d[j]);}
+    const inv=new Int32Array(M);g.forEach((x,i)=>inv[x]=i);gens.push({m:[li,k],g,inv});}}
+  return {P,M,reps,idx,layers,gens,tuples:reps.map(s=>pieceFrom(P,s,pieceOf.get(s)))};
+}
+/* uji apakah urutan gerakan hanya memutar 3 keping orbit ini */
+function pureCycle(P,orb,pieceOf,seq,work){
+  const touched=[];
+  for(const m of seq)for(const s of P.members(m[0]))if(!work.mark[s]){work.mark[s]=1;touched.push(s);}
+  for(const m of seq)P.apply(work.st,m[0],m[1]);
+  const moved=[];let ok=true;
+  for(const s of touched){const from=work.st[s];if(from!==s)moved.push([from,s]);}
+  for(const s of touched){work.st[s]=s;work.mark[s]=0;}
+  const size=orb.tuples[0].length,inOrb=orb.idx.has(orb.tuples[0][1])?size:1;
+  if(work.free){let w=0;for(const mv of moved)if(!work.free.has(mv[0]))moved[w++]=mv;moved.length=w;}
+  if(moved.length!==3*size)return null;
+  const map=new Map();
+  for(const [from,to] of moved){if(pieceOf.get(from)===pieceOf.get(to))ok=false;const a=orb.idx.get(from);if(a!==undefined)map.set(a,orb.idx.get(to));}
+  if(!ok||map.size!==3*inOrb)return null;
+  for(const [a,b] of map){const c=map.get(b);if(c===undefined||map.get(c)!==a)return null;}
+  return map;
+}
+function findBase(P,orb,pieceOf,roles,patterns){
+  const work={st:P.stickers.map((_,i)=>i),mark:new Uint8Array(P.stickers.length)};
+  const mk=p=>{const q=([f,r,sg])=>{const li=roles.layer(f,r),o=P.layers[li].order;return [li,((sg%o)+o)%o];};
+    const inv=m=>[m[0],P.layers[m[0]].order-m[1]];const S=q(p[0]),F=q(p[1]),G=q(p[2]);
+    return [S,F,G,inv(F),inv(S),F,inv(G),inv(F)];};
+  const found=[];
+  const test=p=>{if(p.some(x=>x[1]>=roles.count))return false;const seq=mk(p),map=pureCycle(P,orb,pieceOf,seq,work);if(map){found.push({seq,map,p});return true;}return false;};
+  for(const p of patterns)test(p);
+  if(found.length)return found;
+  const R=roles.count,F=roles.faces;
+  for(const pw of roles.faces===12?[[1,-1],[1,-1,2,-2]]:[[1,-1]])
+  for(const f1 of roles.first)for(let r1=R-1;r1>=0;r1--)for(const s1 of pw)
+    for(let f=0;f<F;f++)for(const sf of pw)for(let f2=0;f2<F;f2++)for(let r2=0;r2<R;r2++)for(const s2 of pw){
+      if(test([[f1,r1,s1],[f,0,sf],[f2,r2,s2]])){patterns.push(found[0].p);return found;}
+    }
+  return found;
+}
+function buildTable(orb,bases){
+  const M=orb.M,N=M*M*M,parent=new Int32Array(N).fill(-1),gen=new Int16Array(N).fill(-1),queue=new Int32Array(N);let tail=0;
+  const baseSeqs=[],P=orb.P;
+  const back=s=>s.slice().reverse().map(m=>[m[0],P.layers[m[0]].order-m[1]]);
+  for(const b of bases){
+    const i=baseSeqs.length;baseSeqs.push(b.seq,back(b.seq));
+    for(const [x,y] of b.map){const z=b.map.get(y);
+      for(const [a,c,d,j] of [[x,y,z,i],[x,z,y,i+1]]){const k=(a*M+c)*M+d;if(parent[k]===-1){parent[k]=-2-j;queue[tail++]=k;}}}
+  }
+  for(let h=0;h<tail;h++){
+    const k=queue[h],z=k%M,y=(k/M|0)%M,x=k/(M*M)|0;
+    for(let j=0;j<orb.gens.length;j++){const v=orb.gens[j].inv,t=(v[x]*M+v[y])*M+v[z];if(parent[t]===-1){parent[t]=k;gen[t]=j;queue[tail++]=t;}}
+  }
+  const depth=new Int8Array(N).fill(99);
+  for(let h=0;h<tail;h++){const k=queue[h];depth[k]=parent[k]<-1?0:depth[parent[k]]+1;}
+  const bl=baseSeqs[0].length;return {has:k=>parent[k]!==-1,len:k=>bl+2*depth[k],
+    seq:k=>{const pre=[];while(parent[k]>=0){pre.push(orb.gens[gen[k]].m);k=parent[k];}
+      return pre.concat(baseSeqs[-2-parent[k]],back(pre));}};
+}
+function solveOrbit(P,orb,T,state,goal,out){
+  const M=orb.M,key=(st,i)=>orb.tuples[i].reduce((r,s)=>r*13+st[s],0);
+  const want=[];for(let i=0;i<M;i++)want.push(key(goal,i));
+  const have=()=>{const a=[];for(let i=0;i<M;i++)a.push(key(state,i));return a;};
+  const piece=orb.tuples.map(t=>Math.min(...t));
+  const distinct=(x,y,z)=>piece[x]!==piece[y]&&piece[y]!==piece[z]&&piece[x]!==piece[z];
+  const cancel=seq=>{let j=0;while(j<seq.length&&j<out.length){const a=out[out.length-1-j],b=seq[j];if(a[0]!==b[0]||(a[1]+b[1])%P.layers[a[0]].order)break;j++;}return j;};
+  const best1=(h)=>{let best=null,bs=-1e9;const U=[];for(let i=0;i<M;i++)if(h[i]!==want[i])U.push(i);
+    for(const x of U)for(const y of U){if(h[x]!==want[y]||piece[x]===piece[y])continue;
+      for(let z=0;z<M;z++){if(!distinct(x,y,z))continue;const k=(x*M+y)*M+z;if(!T.has(k))continue;
+        const g=1+(h[y]===want[z])+(h[z]===want[x])-(h[z]===want[z]);if(g<=0)continue;
+        let s=g*40-T.len(k);if(s+24<=bs)continue;const seq=T.seq(k);s+=2*cancel(seq);if(s>bs){bs=s;best={seq,g,k};}}}
+    return best;};
+  const count=h=>h.reduce((n,v,i)=>n+(v===want[i]),0);
+  const doit=seq=>{for(const m of seq){P.apply(state,m[0],m[1]);out.push(m);}const c=P.simplify(out.splice(Math.max(0,out.length-80)));out.push(...c);};
+  let guard=0;
+  while(true){
+    const h=have();if(count(h)===M)return;
+    if(++guard>4*M)throw new UserError('Susunan warna ini tidak bisa diselesaikan. Periksa lagi warna yang diisi (ada keping yang mungkin terpelintir atau tertukar).');
+    const b=best1(h);if(b){doit(b.seq);continue;}
+    /* dua langkah: untuk keping yang hanya terpelintir/terbalik */
+    const U=[];for(let i=0;i<M;i++)if(h[i]!==want[i])U.push(i);
+    const solved=[];for(let i=0;i<M&&solved.length<12;i++)if(h[i]===want[i])solved.push(i);
+    const base=count(h);let done=false;
+    for(const x of U){for(const y of U){for(const z of solved.concat(U)){
+      if(!distinct(x,y,z))continue;const k=(x*M+y)*M+z;if(!T.has(k))continue;
+      const s1=T.seq(k),save=state.slice();for(const m of s1)P.apply(state,m[0],m[1]);
+      const h2=have(),b2=best1(h2);let good=false;
+      if(b2){const s2=save.slice();for(const m of s1.concat(b2.seq))P.apply(s2,m[0],m[1]);let n=0;for(let i=0;i<M;i++)n+=key(s2,i)===want[i];good=n>base;}
+      for(let i=0;i<state.length;i++)state[i]=save[i];
+      if(good){doit(s1);doit(b2.seq);done=true;break;}
+    }if(done)break;}if(done)break;}
+    if(!done)throw new UserError('Susunan warna ini tidak bisa diselesaikan: ada sudut yang terpelintir atau tepi yang terbalik. Periksa lagi isian warna.');
+  }
+}
+/* kerjakan semua orbit yang diminta; roleOf menyiapkan lapisan terkait */
+function looseBase(P,orb,roles,free){
+  const work={st:P.stickers.map((_,i)=>i),mark:new Uint8Array(P.stickers.length),free};
+  const pm=new Map();for(const g of pieces(P))for(const s of g)pm.set(s,g);
+  const inv=m=>[m[0],P.layers[m[0]].order-m[1]];
+  for(let r=1;r<roles.count;r++)for(let f=0;f<roles.faces;f++)for(const k of [1,4,2,3])
+    for(let r2=0;r2<roles.count;r2++)for(let f2=0;f2<roles.faces;f2++)for(const k2 of [1,4,2,3]){
+      const S=[roles.layer(f,r),k],F=[roles.layer(f2,r2),k2];if(S[0]===F[0])continue;
+      const seq=[S,F,inv(S),inv(F)],map=pureCycle(P,orb,pm,seq,work);if(map)return [{seq,map}];}
+  return [];
+}
+function solveOrbits(P,state,goal,list,depthCount,out,progress){
+  const pieceOf=new Map();for(const g of pieces(P))for(const s of g)pieceOf.set(s,g);
+  const patterns=gcache.get(P)||{};gcache.set(P,patterns);
+  const F=P.faces.length;
+  const jobs=list.map(reps=>{
+    const set=new Set(reps),depths=[];
+    for(let d=0;d<depthCount;d++){let hit=d===0;for(let f=0;f<F&&!hit;f++)hit=P.members(P.L(f,d)).some(s=>set.has(s));if(hit)depths.push(d);}
+    const layerList=[];for(const d of depths)for(let f=0;f<F;f++)layerList.push(P.L(f,d));
+    const orb=makeOrbit(P,reps,pieceOf,layerList);
+    const cls=F+':'+depths.length+':'+orb.tuples[0].length;
+    const roles={count:depths.length,faces:F,first:F===6?[1,0,2]:[0],layer:(f,r)=>P.L(f,depths[r])};
+    const all=[];for(const s of reps)for(const t of pieceOf.get(s))all.push(t);
+    return {orb,roles,cls,all};
+  });
+  const total=jobs.length;let done=0;
+  while(jobs.length){
+    let pick=-1,bases=null;
+    /* orbit yang tidak punya siklus murni dikerjakan lebih dulu */
+    for(let i=0;i<jobs.length&&pick<0;i++){const j=jobs[i];
+      if(j.pure===undefined){j.pure=findBase(P,j.orb,pieceOf,j.roles,patterns[j.cls]=patterns[j.cls]||[]);
+        if(!j.pure.length&&P.extraBase)j.pure=P.extraBase(j.orb,pieceOf);}
+      if(!j.pure.length){const free=new Set();jobs.forEach((o,n)=>{if(n!==i)for(const s of o.all)free.add(s);});
+        const b=looseBase(P,j.orb,j.roles,free);if(b.length){pick=i;bases=b;}}
+    }
+    if(pick<0){pick=jobs.findIndex(j=>j.pure.length);if(pick<0)throw new Error('Basis siklus tidak ditemukan untuk '+P.id+' '+jobs.map(j=>j.cls));bases=jobs[pick].pure;}
+    const j=jobs.splice(pick,1)[0];done++;
+    if(!j.orb.reps.every(i=>pieceOf.get(i).every(s=>state[s]===goal[s]))){
+      const T=buildTable(j.orb,bases),before=out.length;
+      solveOrbit(P,j.orb,T,state,goal,out);
+      if(progress)progress(done,total,j.orb,out);
+    }else if(progress)progress(done,total,j.orb,out);
+  }
+}
+/* tepi Megaminx: [A,B] dengan A = B1 U1' F1 B1' U1 (ditemukan lewat pencarian) */
+const MINX_EDGE={A:[[1,1],[4,4],[5,1],[1,4],[4,1]],B:[0,1]};
+function minxEdgeBase(P){return (orb,pieceOf)=>{
+  const inv=m=>[m[0],5-m[1]],A=MINX_EDGE.A.map(m=>[P.L(m[0],0),m[1]]),B=[P.L(MINX_EDGE.B[0],0),MINX_EDGE.B[1]];
+  const seq=A.concat([B],A.slice().reverse().map(inv),[inv(B)]);
+  const map=pureCycle(P,orb,pieceOf,seq,{st:P.stickers.map((_,i)=>i),mark:new Uint8Array(P.stickers.length)});
+  return map?[{seq,map}]:[];};}
+function runStaged(P,state,goal,list,depthCount,stages,progress){
+  const pc=new Map();for(const g of pieces(P))for(const q of g)pc.set(q,g);
+  const ob=[],count={};
+  solveOrbits(P,state,goal,list,depthCount,ob,(a,b,orb)=>{
+    const nm=pc.get(orb.reps[0]).length===2?'Susun potongan tepi (wing)':'Susun potongan tengah';count[nm]=(count[nm]||0)+1;
+    if(ob.length)stages.push({name:nm+' — kelompok '+count[nm],moves:P.simplify(ob.splice(0))});
+    if(progress)progress(a,b);});
+}
+let MINX3=null;
+function solveMinx(P,state,progress){
+  const goal=P.solved(),out=[];
+  if(P.N===2){const s=state.slice();solveOrbits(P,s,goal,orbitsOf(P,P.layers.map((_,i)=>i)),1,out,progress);return [{name:'Susun semua sudut',moves:P.simplify(out)}];}
+  /* tahap 1: sudut & tepi lewat model Megaminx biasa */
+  const M=MINX3||(MINX3=makeMinx(3));M.extraBase=minxEdgeBase(M);
+  /* urutan stiker per sisi: [pusat, lalu (tepi, sudut) x5] */
+  const N=P.N,m=P.depths,per=P.stickers.length/12,mper=11;
+  const map=[];
+  for(let f=0;f<12;f++){const base=f*per;map.push(base);
+    for(let i=0;i<5;i++){const off=base+1+i*(m+m*m);map.push(off);map.push(off+m);}}
+  const s3=M.stickers.map((_,i)=>state[map[i]]),g3=M.solved();
+  const orb=orbitsOf(M,M.layers.map((_,i)=>i)).filter(o=>o.length>1);
+  const o1=[];const st3=s3.slice();solveOrbits(M,st3,g3,orb,1,o1,null);
+  const stage1=M.simplify(o1).map(([li,k])=>[P.L(M.layers[li].face,0),k]);
+  const s=state.slice();P.run(s,stage1);
+  const stages=[{name:'Susun sudut dan tepi tengah',moves:stage1}];
+  if(N>3){
+    const midSet=new Set(map);
+    const rest=orbitsOf(P,P.layers.map((_,i)=>i)).filter(o=>o.length>1&&!o.some(i=>midSet.has(i)));
+    const list=[],seen=new Set(),pc=new Map();for(const g of pieces(P))for(const q of g)pc.set(q,g);
+    for(const o of rest){if(pc.get(o[0]).length===2){if(o.some(i=>seen.has(i)))continue;for(const i of o)for(const q of pc.get(i))seen.add(q);}list.push(o);}
+    runStaged(P,s,goal,list,m,stages,progress);
+  }
+  return stages;
+}
+/* ===== Solver kubus 2x2 sampai 21x21 ===== */
+const isCorner=(P,s)=>P.stickers[s].cubie.every((v,i)=>Math.abs(Math.abs(v)-(P.dim[i]-1)/2)<.01);
+function virtualMap(P,N,V3){ /* indeks stiker kecil -> stiker pada kubus NxN */
+  const map=[];P.faces.forEach(f=>{for(let y=0;y<V3;y++)for(let x=0;x<V3;x++){
+    const m=i=>i===0?0:i===V3-1?N-1:(N-1)/2;map.push(f.start+m(y)*N+m(x));}});return map;}
+function normalizeCube(P,state){
+  const N=P.dim[0];let t;
+  if(N%2){t=P.faces.map(f=>state[f.start+(N*N-1)/2]);
+    if(new Set(t).size!==6)throw new UserError('Warna titik tengah tiap sisi harus berbeda (6 sisi = 6 warna).');}
+  else{const g={};P.stickers.forEach((s,i)=>{if(isCorner(P,i)){const k=s.cubie.map(v=>Math.sign(v)).join();(g[k]=g[k]||[]).push(i);}});
+    t=schemeFromCorner(P,state,Object.values(g),g['-1,-1,-1']);}
+  return state.map(c=>t.indexOf(c));
+}
+function solveCube(P,input,progress){
+  const N=P.dim[0],goal=P.solved();checkCounts(P,input);
+  const s=normalizeCube(P,input),stages=[];
+  const m=Math.floor(N/2),pc=new Map();for(const g of pieces(P))for(const q of g)pc.set(q,g);
+  let wings=[],centers=[],parity=[];
+  if(N>3){
+    const lay=[];for(let f=0;f<6;f++)for(let d=0;d<m;d++)lay.push(P.L(f,d));
+    const seen=new Set();
+    for(const o of orbitsOf(P,lay)){
+      if(o.length<24||isCorner(P,o[0]))continue;const size=pc.get(o[0]).length;
+      const f=P.faces[P.stickers[o[0]].face],r=(o[0]-f.start)/N|0,c=(o[0]-f.start)%N;
+      if(size===1){
+        const cnt=[0,0,0,0,0,0];o.forEach(i=>cnt[s[i]]++);
+        if(cnt.some(v=>v!==4))throw new UserError('Potongan tengah di baris '+(r+1)+', kolom '+(c+1)+' (beserta 23 posisi kembarannya di semua sisi) harus berisi tiap warna tepat 4 buah. Periksa lagi warna pada posisi tersebut.');
+        centers.push(o);
+      }else if(size===2){
+        if(N%2&&(r===m||c===m))continue;
+        if(o.some(i=>seen.has(i)))continue;for(const i of o)for(const q of pc.get(i))seen.add(q);
+        wings.push(o);
+        const key=(st,i)=>st[i]*6+st[pc.get(i).find(q=>q!==i)],want=new Map(o.map((i,n)=>[key(goal,i),n]));
+        const perm=o.map(i=>want.get(key(s,i)));
+        if(perm.includes(undefined)||new Set(perm).size!==24){
+          const bad=o.find((i,n)=>perm[n]===undefined||perm.indexOf(perm[n])!==n);
+          throw new UserError('Potongan tepi (wing) berwarna '+describePiece(P,pc.get(bad).map(q=>input[q]))+' terisi dua kali atau tidak mungkin ada (sisi '+pc.get(bad).map(q=>P.faces[P.stickers[q].face].name).join(' / ')+').');}
+        /* kedalaman wing = jarak dari tepi pada arah memanjang tepi */
+        if(permParity(perm)){const along=(r===0||r===N-1)?c:r;parity.push(Math.min(along,N-1-along));}
+      }
+    }
+  }
+  /* periksa keping sudut (dan tepi tengah) memakai model kecil */
+  const odd=N%2===1,P3=makeCuboid(3,3,3),map3=virtualMap(P,N,3),g3=P3.solved();
+  const s3=g3.map((g,i)=>(odd||isCorner(P3,i))?s[map3[i]]:g);
+  const cub=readCubies(s3);
+  if(odd)checkCube3(cub);else if(cub.co.reduce((a,b)=>a+b,0)%3)throw new UserError('Ada satu sudut yang terpelintir atau warnanya salah isi. Periksa lagi blok-blok sudut.');
+  if(parity.length){const mv=parity.map(d=>P.mv(1,d,1));P.run(s,mv);
+    stages.push({name:'Persiapan paritas (putar lapisan dalam)',moves:mv});}
+  let first;
+  if(odd){
+    const st3=g3.map((g,i)=>s[map3[i]]);
+    first=solve3(st3,N===3?2000:900).map(([f,k])=>P.mv(f,0,k));
+  }else{
+    const P2=makeCuboid(2,2,2),map2=virtualMap(P,N,2),s2=P2.stickers.map((_,i)=>s[map2[i]]),moves=[];
+    for(const f of [0,1,2])for(let k=1;k<4;k++)moves.push(P2.mv(f,0,k));
+    first=searchMoves(P2,s2,P2.solved(),moves,12).map(([li,k])=>P.mv(P2.layers[li].face,0,k));
+  }
+  P.run(s,first);
+  if(first.length)stages.push({name:N===3?'Selesaikan rubik':odd?'Susun sudut dan tepi tengah':'Susun semua sudut',moves:first});
+  if(N>3)runStaged(P,s,goal,wings.concat(centers),Math.ceil(N/2),stages,progress);
+  if(s.some((v,i)=>v!==goal[i]))throw new Error('Verifikasi kubus gagal');
+  return stages;
+}
+/* ===== Pyraminx, Skewb, dan balok ===== */
+const mv=(P,fi,d,k)=>P.mv(fi,d,k);
+const stage=(name,moves)=>({name,moves});
+function solvePyraminx(P,state){
+  checkCounts(P,state);const L=P.layerId,V4=['U','L','R','B'];
+  const axial={},tips={};
+  for(const v of V4){tips[v]=P.members(L[v.toLowerCase()]);
+    axial[v]=P.members(L[v]).filter(s=>!tips[v].includes(s)&&V4.every(w=>w===v||!P.members(L[w]).includes(s)));}
+  const t=P.faces.map(f=>{const v=V4.find(x=>!f.vnames.includes(x)),have=axial[v].map(s=>state[s]);
+    const miss=[0,1,2,3].filter(c=>!have.includes(c));
+    if(miss.length!==1)throw new UserError('Tiga blok tengah-sudut (di dekat ujung '+v+') harus berbeda warna. Periksa lagi.');return miss[0];});
+  if(new Set(t).size!==4)throw new UserError('Warna blok tengah-sudut tidak konsisten. Periksa lagi.');
+  const goal=goalFrom(P,t),s=state.slice(),tm=[];
+  for(const v of V4){const li=L[v.toLowerCase()];let ok=-1;
+    for(let k=0;k<3&&ok<0;k++){const c=P.apply(s.slice(),li,k);
+      if(tips[v].every(i=>{const f=P.stickers[i].face,a=axial[v].find(j=>P.stickers[j].face===f);return c[i]===s[a];}))ok=k;}
+    if(ok<0)throw new UserError('Warna pada ujung kecil '+v+' tidak cocok. Periksa lagi.');
+    if(ok){tm.push([li,ok]);P.apply(s,li,ok);}}
+  checkPieces(P,s,goal,pieces(P));
+  const moves=[];for(const v of V4)for(const k of [1,2])moves.push([L[v],k]);
+  const core=searchMoves(P,s,goal,moves,12),out=[];
+  if(tm.length)out.push(stage('Pasang ujung-ujung kecil',tm));
+  if(core.length)out.push(stage('Selesaikan badan Pyraminx',core));return out;
+}
+function solveSkewb(P,state){
+  checkCounts(P,state);const g={};
+  P.stickers.forEach((s,i)=>{if(i%5){const k=s.poly[0].map(v=>Math.round(v)).join();(g[k]=g[k]||[]).push(i);}});
+  const t=schemeFromCorner(P,state,Object.values(g),g['2,2,2']);
+  const goal=goalFrom(P,t);checkPieces(P,state,goal,pieces(P));
+  const moves=[];for(let li=0;li<4;li++)for(const k of [1,2])moves.push([li,k]);
+  return [stage('Selesaikan Skewb',searchMoves(P,state,goal,moves,12))];
+}
+function permutations(a){if(a.length<2)return [a];const r=[];a.forEach((x,i)=>{for(const p of permutations(a.filter((_,j)=>j!==i)))r.push([x,...p]);});return r;}
+/* cari susunan warna sisi yang cocok dengan semua sudut; pusat tetap dikunci */
+function fitScheme(P,state,fixed){
+  const corners=pieces(P).filter(g=>g.length===3&&new Set(g.map(s=>P.stickers[s].face)).size===3);
+  const norm=a=>[0,1,2].map(r=>''+a[r]+a[(r+1)%3]+a[(r+2)%3]).sort()[0];
+  const tup=corners.map(g=>pieceFrom(P,g[0],g));
+  const free=[0,1,2,3,4,5].filter(f=>!(f in fixed)),cols=[0,1,2,3,4,5].filter(c=>!Object.values(fixed).includes(c));
+  const have=tup.map(g=>norm(g.map(i=>state[i]))).sort().join();
+  let best=null,bs=-1;
+  for(const p of permutations(cols)){
+    const t=[];for(const f in fixed)t[f]=fixed[f];free.forEach((f,i)=>t[f]=p[i]);
+    if(tup.map(g=>norm(g.map(i=>t[P.stickers[i].face]))).sort().join()!==have)continue;
+    const sc=state.filter((c,i)=>c===t[P.stickers[i].face]).length;if(sc>bs){bs=sc;best=t;}
+  }
+  if(!best)throw new UserError('Warna pada blok-blok sudut tidak membentuk susunan yang mungkin. Periksa lagi sudut-sudutnya (setiap sudut harus ada tepat satu kali).');
+  return best;
+}
+function centerSticker(P,f){const F=P.faces[f];return F.start+((F.rows-1)/2)*F.cols+(F.cols-1)/2;}
+/* pada balok ini warna atas/bawah sudut tidak bisa pindah ke sisi samping */
+function checkVertical(P,state,t){
+  for(const g of pieces(P)){if(g.length!==3)continue;for(const i of g){const f=P.stickers[i].face;
+    if((f===0||f===3)&&state[i]!==t[0]&&state[i]!==t[3])throw new UserError('Sudut di sisi '+g.map(j=>P.faces[P.stickers[j].face].name).join(' / ')+' terpelintir atau salah isi: pada jenis balok ini warna Atas/Bawah sudut selalu menghadap Atas atau Bawah.');}}
+}
+function solveFloppy(P,state){
+  checkCounts(P,state);const t=P.faces.map((_,f)=>state[centerSticker(P,f)]);
+  if(new Set(t).size!==6)throw new UserError('Blok tengah keenam sisi harus berbeda warna.');
+  const goal=goalFrom(P,t);checkPieces(P,state,goal,pieces(P));
+  const moves=[1,4,2,5].map(f=>mv(P,f,0,1));
+  return [stage('Selesaikan 1x3x3',searchMoves(P,state,goal,moves,14))];
+}
+function solve223(P,state){
+  checkCounts(P,state);const t=fitScheme(P,state,{}),goal=goalFrom(P,t);checkPieces(P,state,goal,pieces(P));checkVertical(P,state,t);
+  const moves=[];for(const [f,d] of [[0,0],[3,0],[0,1]])for(const k of [1,2,3])moves.push(mv(P,f,d,k));
+  for(const f of [1,4,2,5])moves.push(mv(P,f,0,1));
+  return [stage('Selesaikan 2x2x3',searchMoves(P,state,goal,moves,18))];
+}
+/* ----- 3x3x2 (dua lapis) ----- */
+let DOM=null;
+function initDomino(){
+  if(DOM)return DOM;const P=makeCuboid(3,2,3);
+  const gs=pieces(P).map(g=>g.slice());const corners=gs.filter(g=>g.length===3),edges=gs.filter(g=>g.length===2&&new Set(g.map(i=>P.stickers[i].face)).size===2);
+  const top=g=>g.some(i=>P.stickers[i].face===0);corners.sort((a,b)=>top(b)-top(a));edges.sort((a,b)=>top(b)-top(a));
+  const moves=[];for(const f of [0,3])for(const k of [1,2,3])moves.push([f,k]);for(const f of [1,4,2,5])moves.push([f,1]);
+  const perm=moves.map(([f,k])=>{const st=P.apply(P.stickers.map((_,i)=>i),...P.mv(f,0,k));
+    const dec=set=>set.map(g=>set.findIndex(h=>h.includes(st[g[0]])));return [dec(corners),dec(edges)];});
+  const comb=[],ci=new Int16Array(256).fill(-1);for(let m=0;m<256;m++){let b=0;for(let i=0;i<8;i++)b+=m>>i&1;if(b===4){ci[m]=comb.length;comb.push(m);}}
+  const NM=10,pt=[0,1].map(w=>{const t=new Int32Array(40320*NM);for(let c=0;c<40320;c++){const a=unrankPerm(c,8);for(let j=0;j<NM;j++){const p=perm[j][w];t[c*NM+j]=rankPerm(p.map(f=>a[f]),0,8);}}return t;});
+  const zt=[0,1].map(w=>{const t=new Int32Array(70*NM);for(let c=0;c<70;c++)for(let j=0;j<NM;j++){const p=perm[j][w];let m=0;p.forEach((f,i)=>{if(comb[c]>>f&1)m|=1<<i;});t[c*NM+j]=ci[m];}return t;});
+  const z0=ci[15];
+  const prune=(a,z)=>{const d=new Int8Array(40320*70).fill(-1);let fr=[z0],dp=0;d[z0]=0;while(fr.length){const nx=[];for(const s of fr){const x=s/70|0,y=s%70;for(let j=0;j<NM;j++){const t=a[x*NM+j]*70+z[y*NM+j];if(d[t]<0){d[t]=dp+1;nx.push(t);}}}fr=nx;dp++;}return d;};
+  return DOM={P,corners,edges,moves,pt,zt,comb,ci,A:prune(pt[0],zt[1]),B:prune(pt[1],zt[0])};
+}
+/* state: stiker pada model 3x3x2 (nilai = sisi tujuan) -> daftar [sisi,k] */
+function dominoSearch(state){
+  const D=initDomino(),goal=D.P.solved(),{pt,zt,A,B,moves,ci}=D;
+  const read=set=>set.map(g=>{const k=g.map(i=>state[i]).sort().join();const r=set.findIndex(h=>h.map(i=>goal[i]).sort().join()===k);
+    if(r<0)throw new UserError('Ada keping yang warnanya tidak mungkin. Periksa lagi.');return r;});
+  const cp=read(D.corners),ep=read(D.edges);
+  if(new Set(cp).size!==8||new Set(ep).size!==8)throw new UserError('Ada keping yang terisi dua kali. Periksa lagi.');
+  const z=a=>ci[a.reduce((m,v,i)=>m|((v<4?1:0)<<i),0)];
+  const c0=rankPerm(cp,0,8),e0=rankPerm(ep,0,8),cz=z(cp),ez=z(ep),path=[];let nodes=0;
+  const t0=Date.now();
+  function dfs(c,e,x,y,d,last,w){
+    if(c===0&&e===0)return true;if(d<=0)return false;
+    for(let j=0;j<10;j++){const f=moves[j][0];if(f===last||(f===(last+3)%6&&f<last))continue;
+      const c2=pt[0][c*10+j],e2=pt[1][e*10+j],x2=zt[0][x*10+j],y2=zt[1][y*10+j];
+      const h=Math.max(A[c2*70+y2],B[e2*70+x2]);if(h*w>d-1)continue;
+      if((++nodes&65535)===0&&Date.now()-t0>(w>1?9000:3500))throw 'lama';
+      path.push(moves[j]);if(dfs(c2,e2,x2,y2,d-1,f,w))return true;path.pop();}
+    return false;
+  }
+  for(const w of [1,1.15,1.35]){
+    try{for(let d=Math.max(A[c0*70+ez],B[e0*70+cz]);d<40;d++){path.length=0;if(dfs(c0,e0,cz,ez,d,-9,w))return path.slice();}}
+    catch(x){if(x!=='lama')throw x;}
+  }
+  throw new Error('3x3x2 tidak ditemukan');
+}
+const domScheme=(P,state)=>fitScheme(P,state,{0:state[centerSticker(P,0)],3:state[centerSticker(P,3)]});
+function solve332(P,state){
+  checkCounts(P,state);const t=domScheme(P,state),s=state.map(c=>t.indexOf(c));
+  checkPieces(P,s,P.solved(),pieces(P));checkVertical(P,s,[0,1,2,3,4,5]);
+  const sol=dominoSearch(s).map(([f,k])=>mv(P,f,0,k));
+  return [stage('Selesaikan 3x3x2',sol)];
+}
+function solve334(P,state){
+  checkCounts(P,state);const t=domScheme(P,state),s=state.map(c=>t.indexOf(c)),goal=P.solved();
+  checkPieces(P,s,goal,pieces(P));checkVertical(P,s,[0,1,2,3,4,5]);
+  /* tahap 1: dua lapis luar */
+  const D=initDomino(),map=[];P.faces.forEach((f,fi)=>{const F=D.P.faces[fi];for(let y=0;y<F.rows;y++)for(let x=0;x<F.cols;x++){
+    const yy=F.rows===2&&f.rows===4?(y?3:0):y;map.push(f.start+yy*f.cols+x);}});
+  const first=dominoSearch(map.map(i=>s[i])).map(([f,k])=>mv(P,f,0,k));P.run(s,first);
+  /* tahap 2: dua lapis dalam, lapis luar tetap utuh */
+  const inner=[];for(const f of [0,3])for(const k of [1,2,3])inner.push([mv(P,f,1,k)]);
+  const wrap=[1,4,2,5].map(f=>mv(P,f,0,1));
+  const macros=inner.slice();for(const X of wrap)for(const [g] of inner)macros.push([X,g,X]);
+  const perms=macros.map(seq=>{const st=P.run(P.stickers.map((_,i)=>i),seq),p=new Int32Array(st.length);st.forEach((a,b)=>p[a]=b);return p;});
+  const r=bidir(perms,s,goal,2500000,22);
+  if(!r)throw new UserError('Lapisan tengah tidak bisa diselesaikan. Periksa lagi warna pada dua lapisan dalam.');
+  const second=P.simplify([].concat(...r.map(i=>macros[i])));
+  return [stage('Susun lapisan paling atas dan paling bawah',first),stage('Susun dua lapisan tengah',second)].filter(x=>x.moves.length);
+}
+/* ===== Rubik's Clock ===== */
+const CLOCK_PINS={UR:[1],DR:[3],DL:[2],UL:[0],U:[0,1],R:[1,3],D:[2,3],L:[0,2],ALL:[0,1,2,3]}; /* 0=KiriAtas 1=KananAtas 2=KiriBawah 3=KananBawah */
+const CLOCK_MOVES=['UR','DR','DL','UL','U','R','D','L','ALL'].map(n=>({n,back:false})).concat(['U','R','D','L','ALL'].map(n=>({n,back:true})));
+const PIN_DIALS=[[0,1,3,4],[1,2,4,5],[3,4,6,7],[4,5,7,8]],MIRROR={0:2,2:0,6:8,8:6};
+/* efek satu gerakan (k jam) pada [depan 9, belakang 9] */
+function clockEffect(m,k){
+  const e=new Array(18).fill(0),set=new Set();for(const p of CLOCK_PINS[m.n])PIN_DIALS[p].forEach(d=>set.add(d));
+  const a=m.back?9:0,b=m.back?0:9;
+  for(const d of set){e[a+d]=k;if(d in MIRROR)e[b+MIRROR[d]]=-k;}
+  return e;
+}
+function clockApply(s,m,k){const e=clockEffect(m,k);return s.map((v,i)=>((v+e[i])%12+12)%12);}
+function gaussMod(A,b,p){ /* eliminasi Gauss modulo 3 atau 4 */
+  const n=b.length,M=A.map((r,i)=>r.concat(b[i]).map(v=>((v%p)+p)%p));
+  for(let c=0;c<n;c++){let r=c;const unit=v=>p===3?v!==0:v%2===1;while(r<n&&!unit(M[r][c]))r++;if(r===n)throw new Error('matriks jam');
+    [M[c],M[r]]=[M[r],M[c]];const inv=[1,2,3].find(v=>(v*M[c][c])%p===1);M[c]=M[c].map(v=>v*inv%p);
+    for(let i=0;i<n;i++)if(i!==c&&M[i][c]){const f=M[i][c];M[i]=M[i].map((v,j)=>(((v-f*M[c][j])%p)+p)%p);}}
+  return M.map(r=>r[n]);
+}
+/* state: 18 angka 0..11 (0 berarti jam 12), depan lalu belakang (dilihat dari belakang) */
+function solveClock(state){
+  const faceName=i=>(i<9?'depan':'belakang')+' baris '+((i%9/3|0)+1)+' kolom '+(i%3+1);
+  for(const c in MIRROR){const f=+c,b=9+MIRROR[c];if((state[f]+state[b])%12!==0)throw new UserError('Jam sudut '+faceName(f)+' menunjuk '+(state[f]||12)+', jadi sudut '+faceName(b)+' seharusnya '+((12-state[f])%12||12)+' (keduanya satu poros). Periksa lagi.');}
+  const idx=[0,1,2,3,4,5,6,7,8,10,12,13,14,16];
+  const cols=CLOCK_MOVES.map(m=>clockEffect(m,1));
+  const A=idx.map(i=>cols.map(c=>c[i])),b=idx.map(i=>-state[i]);
+  const x3=gaussMod(A,b,3),x4=gaussMod(A,b,4);
+  const out=[];CLOCK_MOVES.forEach((m,j)=>{const k=(9*x4[j]+4*x3[j])%12;if(k)out.push({m,k:k>6?k-12:k});});
+  return out;
+}
+/* ===== Gear Cube =====
+   Kerangka acuan: titik tengah diam. Gerakan R = lapisan kanan & kiri masing-masing 90°,
+   empat gigi di lapisan tengah berputar 60°. */
+let GEAR=null;
+function initGear(){
+  if(GEAR)return GEAR;const k=initK(),P=k.P,edges=k.edges,corners=k.corners.flat().sort((a,b)=>a-b);
+  const cIdx=new Map(corners.map((s,i)=>[s,i]));const moves=[],perms=[];
+  for(const [fa,fb] of [[1,4],[0,3],[2,5]])for(const dir of [1,-1]){
+    const seq=[P.mv(fa,0,dir),P.mv(fb,0,dir)],st=P.run(P.stickers.map((_,i)=>i),seq),to=[];st.forEach((a,b)=>to[a]=b);
+    const p=new Int32Array(96);corners.forEach((s,i)=>p[i]=cIdx.get(to[s]));
+    edges.forEach((g,e)=>{
+      const nd=to[g[0]];let e2=edges.findIndex(h=>h.includes(nd)),flip=edges[e2].indexOf(nd);
+      const still=!P.members(seq[0][0]).includes(g[0])&&!P.members(seq[1][0]).includes(g[0]);
+      for(let a=0;a<6;a++)p[24+e*6+a]=24+e2*6+(a+3*flip+(still?dir:0)+6)%6;
+    });
+    moves.push({face:fa,dir});perms.push(p);
+  }
+  const goal=new Array(96).fill(0);corners.forEach((s,i)=>goal[i]=P.stickers[s].face+1);edges.forEach((g,e)=>goal[24+e*6]=10+e);
+  return GEAR={P,edges,corners,moves,perms,goal};
+}
+/* cornerColors: 24 warna (urutan G.corners); edgeIn: 12 {piece, angle} */
+function solveGear(cornerColors,edgeIn){
+  const G=initGear(),s=new Array(96).fill(0);
+  if(cornerColors.some(c=>c<0))throw new UserError('Masih ada blok sudut yang belum diberi warna.');
+  cornerColors.forEach((c,i)=>s[i]=c+1);
+  const full=G.P.solved();cornerColors.forEach((c,i)=>full[G.corners[i]]=c);
+  const cub=readCubies(full);
+  if(cub.co.reduce((a,b)=>a+b,0)%3)throw new UserError('Warna sudut tidak konsisten. Periksa lagi.');
+  if(new Set(edgeIn.map(e=>e.piece)).size!==12)throw new UserError('Setiap gigi tepi harus dipakai tepat satu kali. Ada yang terisi dua kali.');
+  edgeIn.forEach((e,i)=>s[24+i*6+e.angle]=10+e.piece);
+  const r=bidir(G.perms,s,G.goal,3000000,14);
+  if(!r)throw new UserError('Susunan ini tidak mungkin pada Gear Cube. Periksa lagi warna sudut, letak gigi, dan kemiringan gigi.');
+  return r.map(i=>G.moves[i]);
+}
+/* ===== Square-1 (dua tahap: bentuk kubus, lalu susun keping) ===== */
+const SQ_SOLVED={top:[0,0,8,1,1,9,2,2,10,3,3,11],bot:[12,4,4,13,5,5,14,6,6,15,7,7],mid:0};
+/* warna tiap keping sebagai indeks sisi: sudut [lapisan, samping1, samping2], tepi [lapisan, samping] */
+const SQ_PIECES=[[0,5,1],[0,1,2],[0,2,4],[0,4,5],[3,2,1],[3,1,5],[3,5,4],[3,4,2],[0,1],[0,2],[0,4],[0,5],[3,2],[3,1],[3,5],[3,4]];
+const SQ_NAME=i=>(i<8?'Sudut ':'Tepi ')+SQ_PIECES[i].map(f=>CUBE_FACES[f].name).join('-');
+const rotL=(a,x)=>{const r=new Array(12);for(let i=0;i<12;i++)r[(i+x+24)%12]=a[i];return r;};
+const sqRot=(s,x,y)=>({top:rotL(s.top,x),bot:rotL(s.bot,y),mid:s.mid});
+const sqCan=a=>a[11]!==a[0]&&a[5]!==a[6];
+const sqSlice=s=>sqCan(s.top)&&sqCan(s.bot);
+const sqSlash=s=>({top:s.bot.slice(0,6).concat(s.top.slice(6)),bot:s.top.slice(0,6).concat(s.bot.slice(6)),mid:s.mid^1});
+const sqApply=(s,m)=>m.t==='s'?sqSlash(s):sqRot(s,m.x,m.y);
+function sqKey(s){let m=0;const c=[],e=[];
+  [s.top,s.bot].forEach((a,L)=>{for(let i=0;i<12;i++)if(a[i]!==a[(i+11)%12]){m|=1<<(i+12*L);(a[i]<8?c:e).push(a[i]<8?a[i]:a[i]-8);}});
+  return m*2+(permParity(c)^permParity(e));}
+const sqCube=a=>{const e=[];for(let i=0;i<12;i++)if(a[i]>=8)e.push(i%3);return e.length===4&&e.every(v=>v===e[0]);};
+let SQ1=null;
+function initSq1(){
+  if(SQ1)return SQ1;
+  const nodes=new Map([[sqKey(SQ_SOLVED),{s:SQ_SOLVED,from:[]}]]),queue=[sqKey(SQ_SOLVED)];
+  for(let h=0;h<queue.length;h++){const k=queue[h],s=nodes.get(k).s;
+    for(let x=0;x<12;x++){const t=rotL(s.top,x);if(!sqCan(t))continue;
+      for(let y=0;y<12;y++){const b=rotL(s.bot,y);if(!sqCan(b))continue;
+        const n=sqSlash({top:t,bot:b,mid:0}),nk=sqKey(n);if(!nodes.has(nk)){nodes.set(nk,{s:n,from:[]});queue.push(nk);}nodes.get(nk).from.push(k);}}}
+  /* himpunan tujuan: bentuk kubus dengan paritas yang bisa diselesaikan tahap dua */
+  const dist=new Map(),g=[sqKey(SQ_SOLVED)];dist.set(g[0],0);
+  for(let h=0;h<g.length;h++){const s=nodes.get(g[h]).s;
+    for(let x=0;x<12;x++)for(let y=0;y<12;y++){const r=sqRot(s,x,y);if(!sqSlice(r))continue;const n=sqSlash(r);
+      if(!sqCube(n.top)||!sqCube(n.bot))continue;const nk=sqKey(n);if(!dist.has(nk)){dist.set(nk,0);g.push(nk);}}}
+  for(let h=0;h<g.length;h++)for(const p of nodes.get(g[h]).from)if(!dist.has(p)){dist.set(p,dist.get(g[h])+1);g.push(p);}
+  /* tahap dua */
+  const C=40320,sh=(a,i,j)=>{const r=new Array(8);for(let k=0;k<4;k++){r[(k+i)%4]=a[k];r[4+(k+j)%4]=a[4+k];}return r;};
+  const sw=(a,p,q)=>{const t=a[p];a[p]=a[q];a[q]=t;return a;};
+  const slashC=a=>sw(sw(a.slice(),0,4),1,5),slashE=(a,s)=>s?sw(sw(a.slice(),0,4),3,7):sw(sw(a.slice(),0,4),1,5);
+  const tab=(n,dec,enc,fwd)=>{const f=new Int32Array(C*n),inv=new Int32Array(C*n);
+    for(let c=0;c<C;c++){const a=dec(c);for(let m=0;m<n;m++){const r=enc(fwd(a,m));f[c*n+m]=r;inv[r*n+m]=c;}}return [f,inv];};
+  const dec=c=>unrankPerm(c,8),enc=a=>rankPerm(a,0,8);
+  const [cm,cmi]=tab(16,dec,enc,(a,m)=>slashC(sh(a,m>>2,m&3)));
+  const [em,emi]=tab(32,dec,enc,(a,m)=>slashE(sh(a,(m>>2)&3,m&3),m>>4));
+  const comb=[],ci=new Int16Array(256).fill(-1);for(let m=0;m<256;m++){let b=0;for(let i=0;i<8;i++)b+=m>>i&1;if(b===4){ci[m]=comb.length;comb.push(m);}}
+  const zcode=a=>ci[a.reduce((m,v,i)=>m|((v<4?1:0)<<i),0)],zdec=z=>[0,1,2,3,4,5,6,7].map(i=>comb[z]>>i&1?0:4);
+  const ztab=(n,fwd)=>{const f=new Int32Array(70*n),inv=new Int32Array(70*n);for(let z=0;z<70;z++){const a=zdec(z);for(let m=0;m<n;m++){const r=zcode(fwd(a,m));f[z*n+m]=r;inv[r*n+m]=z;}}return [f,inv];};
+  const [cz,czi]=ztab(16,(a,m)=>slashC(sh(a,m>>2,m&3))),[ez,ezi]=ztab(32,(a,m)=>slashE(sh(a,(m>>2)&3,m&3),m>>4));
+  const solvedE=[0,1,2,3,5,6,7,4],goals=new Map(),gl=[];
+  for(let a=0;a<4;a++)for(let b=0;b<4;b++){const cp=sh([0,1,2,3,4,5,6,7],(4-a)%4,(4-b)%4),ep=sh(solvedE,(4-a)%4,(4-b)%4);
+    goals.set(enc(cp)*C+enc(ep),[a,b]);gl.push([enc(cp),enc(ep),zcode(ep),zcode(cp)]);}
+  const prune=(main,z,pick)=>{const d=new Int8Array(C*70).fill(-1);let fr=[];for(const q of gl){const [x,y]=pick(q),k=x*70+y;if(d[k]<0){d[k]=0;fr.push(k);}}
+    for(let dp=1;fr.length;dp++){const nx=[];for(const s of fr){const x=s/70|0,y=s%70;for(let m=0;m<32;m++){const t=main(x,m)*70+z(y,m);if(d[t]<0){d[t]=dp;nx.push(t);}}}fr=nx;}return d;};
+  const A=prune((x,m)=>cmi[x*16+(m&15)],(y,m)=>ezi[y*32+m],q=>[q[0],q[2]]);
+  const B=prune((x,m)=>emi[x*32+m],(y,m)=>czi[y*16+(m&15)],q=>[q[1],q[3]]);
+  return SQ1={nodes,dist,cm,em,cz,ez,A,B,goals,zcode,enc};
+}
+const sqNorm=v=>{v=((v%12)+12)%12;return v>6?v-12:v;};
+function sqPhase2(s){
+  const S=initSq1(),{cm,em,cz,ez,A,B,goals,zcode,enc}=S;
+  const st=s.top[0]>=8?1:0,sb=s.bot[0]>=8?1:0,cp=[],ep=[];
+  [[s.top,st],[s.bot,sb]].forEach(([a,t],L)=>{for(let k=0;k<4;k++){cp[4*L+k]=a[3*k+t];ep[4*L+k]=a[(3*k+2+t)%12]-8;}});
+  const path=[];let nodes=0,t0;
+  function dfs(c,e,x,y,d,w,cur){
+    if(d===0)return goals.has(c*40320+e);
+    for(let m=0;m<32;m++){const s2=m>>4,ab=m&15;if(path.length&&!ab&&s2===cur)continue;
+      const c2=cm[c*16+ab],e2=em[e*32+m],x2=ez[x*32+m],y2=cz[y*16+ab];
+      if(Math.max(A[c2*70+x2],B[e2*70+y2])*w>d-1)continue;
+      if((++nodes&65535)===0&&Date.now()-t0>(w>1?8000:3000))throw 'lama';
+      path.push(m);if(dfs(c2,e2,x2,y2,d-1,w,s2))return true;path.pop();}
+    return false;
+  }
+  const c0=enc(cp),e0=enc(ep),x0=zcode(ep),y0=zcode(cp);let found=false;
+  for(const w of [1,1.15,1.3,1.6]){t0=Date.now();
+    try{for(let d=Math.max(A[c0*70+x0],B[e0*70+y0]);d<45&&!found;d++){path.length=0;found=dfs(c0,e0,x0,y0,d,w,-1);}}
+    catch(x){if(x!=='lama')throw x;}
+    if(found)break;}
+  if(!found)throw new Error('Square-1 tahap 2 tidak ditemukan');
+  const out=[];let t=st,b=sb,c=c0,e=e0;
+  for(const m of path){const s2=m>>4,a=(m>>2)&3,bb=m&3;out.push({t:'r',x:sqNorm(s2-t+3*a),y:sqNorm(s2-b+3*bb)},{t:'s'});t=b=s2;c=cm[c*16+(m&15)];e=em[e*32+m];}
+  const [a,bb]=goals.get(c*40320+e);out.push({t:'r',x:sqNorm(-t+3*a),y:sqNorm(1-b+3*bb)});
+  return out;
+}
+function sqTidy(moves){
+  const out=[];
+  for(const m of moves){const last=out[out.length-1];
+    if(m.t==='s'){if(last&&last.t==='s')out.pop();else out.push(m);}
+    else{if(last&&last.t==='r'){out.pop();const x=sqNorm(last.x+m.x),y=sqNorm(last.y+m.y);if(x||y)out.push({t:'r',x,y});}else if(sqNorm(m.x)||sqNorm(m.y))out.push({t:'r',x:sqNorm(m.x),y:sqNorm(m.y)});}}
+  return out;
+}
+function sqMidFix(){
+  const V=[0,6,3,-3];
+  for(const a of V)for(const b of V)for(const c of V)for(const d of V)for(const e of V)for(const f of V){
+    let s=SQ_SOLVED,ok=true;const seq=[{t:'s'},{t:'r',x:a,y:b},{t:'s'},{t:'r',x:c,y:d},{t:'s'},{t:'r',x:e,y:f}];
+    for(const m of seq){if(m.t==='s'&&!sqSlice(s)){ok=false;break;}s=sqApply(s,m);}
+    if(ok&&s.mid===1&&s.top.join()===SQ_SOLVED.top.join()&&s.bot.join()===SQ_SOLVED.bot.join())return seq;}
+  throw new Error('rumus lapisan tengah tidak ditemukan');
+}
+function checkSq1(s){
+  for(const [a,n] of [[s.top,'atas'],[s.bot,'bawah']]){if(a.length!==12||a.some(v=>v===undefined||v<0))throw new UserError('Lapisan '+n+' belum terisi penuh (harus pas 12 bagian).');}
+  const cnt={};for(const a of [s.top,s.bot])a.forEach(v=>cnt[v]=(cnt[v]||0)+1);
+  for(let i=0;i<16;i++)if(cnt[i]!==(i<8?2:1))throw new UserError('Keping "'+SQ_NAME(i)+'" harus dipakai tepat satu kali.');
+}
+function solveSq1(state){
+  checkSq1(state);const S=initSq1();let s=state;const p1=[];
+  const opts=[];for(let x=0;x<12;x++)for(let y=0;y<12;y++){const r=sqRot(s,x,y);if(sqSlice(r)){const d=S.dist.get(sqKey(r));if(d!==undefined)opts.push([d*100+Math.abs(sqNorm(x))+Math.abs(sqNorm(y)),x,y]);}}
+  if(!opts.length)throw new UserError('Bentuk ini tidak mungkin. Periksa lagi urutan keping di lapisan atas dan bawah.');
+  opts.sort((a,b)=>a[0]-b[0]);const push=(list,m)=>{list.push(m);s=sqApply(s,m);};
+  push(p1,{t:'r',x:sqNorm(opts[0][1]),y:sqNorm(opts[0][2])});
+  let d=S.dist.get(sqKey(s));
+  while(d>0){let best=null;
+    for(let x=0;x<12;x++)for(let y=0;y<12;y++){const r=sqRot(s,x,y);if(!sqSlice(r)||S.dist.get(sqKey(sqSlash(r)))!==d-1)continue;
+      const c=Math.abs(sqNorm(x))+Math.abs(sqNorm(y));if(!best||c<best[0])best=[c,x,y];}
+    push(p1,{t:'r',x:sqNorm(best[1]),y:sqNorm(best[2])});push(p1,{t:'s'});d--;}
+  const p2=sqPhase2(s);for(const m of p2)s=sqApply(s,m);
+  const p3=[];if(s.mid)for(const m of sqMidFix())push(p3,m);
+  if(s.top.join()!==SQ_SOLVED.top.join()||s.bot.join()!==SQ_SOLVED.bot.join()||s.mid)throw new Error('Verifikasi Square-1 gagal');
+  return [{name:'Kembalikan ke bentuk kubus',moves:sqTidy(p1)},{name:'Susun semua keping',moves:sqTidy(p2)},{name:'Ratakan lapisan tengah',moves:sqTidy(p3)}].filter(g=>g.moves.length);
+}
+/* ===== Rubik modifikasi bentuk (mekanisme 3x3) ===== */
+const ROTS=(()=>{const ap=(R,v)=>[0,1,2].map(i=>R[0][i]*v[0]+R[1][i]*v[1]+R[2][i]*v[2]);
+  const I=[[1,0,0],[0,1,0],[0,0,1]],g=[v=>[v[0],-v[2],v[1]],v=>[v[2],v[1],-v[0]]],all=[I],seen=new Set([I.join()]);
+  for(let h=0;h<all.length;h++)for(const f of g){const R=all[h].map(f);if(!seen.has(R.join())){seen.add(R.join());all.push(R);}}
+  return all.map(R=>v=>ap(R,v));})();
+const eulerRot=(p,ry,rx,rz)=>{const d=Math.PI/180;return V.rot(V.rot(V.rot(p,[0,1,0],ry*d),[1,0,0],rx*d),[0,0,1],rz*d);};
+const boxPlanes=(h,rot,off,cols)=>CUBE_FACES.map((F,i)=>({n:rot(F.n),h:h[i]+V.dot(rot(F.n),off),color:cols[i]}));
+const SILVER='#c9ced8',STD6=CUBE_COLORS.map(c=>c[1]);
+const MIRROR_T=[.4,.64,.88,1.12,1.36,1.6];
+const MODS={
+ mirror:{name:'Mirror Cube',mono:true,
+  /* rank[sisi] 1..6 (1 = lapisan paling tipis) */
+  planes:o=>{const r=(o&&o.rank)||[1,3,2,6,4,5];return CUBE_FACES.map((F,i)=>({n:F.n,h:.5+MIRROR_T[r[i]-1],color:SILVER}));}},
+ fisher:{name:'Fisher Cube',colorNames:['Atas','Bawah','Samping kanan-depan','Samping kanan-belakang','Samping kiri-belakang','Samping kiri-depan'],defaults:[0,3,1,5,4,2],
+  planes:o=>{const c=(o&&o.colors)||[0,3,1,5,4,2],s=Math.SQRT1_2,n=[[0,1,0],[0,-1,0],[s,0,s],[s,0,-s],[-s,0,-s],[-s,0,s]];
+    return n.map((v,i)=>({n:v,h:1.5,color:STD6[c[i]]}));}},
+ mastermorphix:{name:'Mastermorphix',colorNames:['Muka depan-kanan-atas','Muka kanan-belakang-bawah','Muka kiri-belakang-atas','Muka kiri-depan-bawah'],defaults:[2,5,1,3],
+  planes:o=>{const c=(o&&o.colors)||[2,5,1,3],s=1/Math.sqrt(3);return [[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]].map((v,i)=>({n:V.mul(v,s),h:2.35*s,color:STD6[c[i]]}));}},
+ axis:{name:'Axis Cube',approx:true,colorNames:['Muka 1','Muka 2','Muka 3','Muka 4','Muka 5','Muka 6'],defaults:[0,1,2,3,4,5],geo:{ry:45,rx:35,rz:0},
+  planes:o=>{const g=(o&&o.geo)||MODS.axis.geo,c=(o&&o.colors)||[0,1,2,3,4,5];return boxPlanes([1.55,1.55,1.55,1.55,1.55,1.55],p=>eulerRot(p,g.ry,g.rx,g.rz),[0,0,0],c.map(i=>STD6[i]));}},
+ ghost:{name:'Ghost Cube',mono:true,approx:true,geo:{ry:18,rx:12,rz:7,ox:.12,oy:.2,oz:.08},
+  planes:o=>{const g=(o&&o.geo)||MODS.ghost.geo;return boxPlanes([1.6,1.6,1.6,1.6,1.6,1.6],p=>eulerRot(p,g.ry,g.rx,g.rz),[g.ox,g.oy,g.oz],Array(6).fill(SILVER));}}
+};
+function polyArea(q){let s=[0,0,0];for(let i=1;i+1<q.length;i++)s=V.add(s,V.cross(V.sub(q[i],q[0]),V.sub(q[i+1],q[0])));return V.len(s)/2;}
+function planePoly(planes,i){
+  const {n,h}=planes[i],a=Math.abs(n[0])<.9?[1,0,0]:[0,1,0],u=V.norm(V.cross(n,a)),w=V.cross(n,u),c=V.mul(n,h);
+  let q=[[-9,-9],[9,-9],[9,9],[-9,9]].map(([x,y])=>V.add(c,V.add(V.mul(u,x),V.mul(w,y))));
+  planes.forEach((p,j)=>{if(j!==i&&q.length)q=clipPoly(q,p.n,p.h);});return q;
+}
+function makeMod(id,opts){
+  const D=MODS[id],planes=D.planes(opts),outer=planes.map((_,i)=>planePoly(planes,i));
+  const positions=[];
+  for(let x=-1;x<2;x++)for(let y=-1;y<2;y++)for(let z=-1;z<2;z++){const nz=(x!==0)+(y!==0)+(z!==0);if(nz)positions.push({q:[x,y,z],type:nz});}
+  positions.sort((a,b)=>a.type-b.type);
+  for(const P of positions){P.polys=[];
+    outer.forEach((poly,i)=>{let q=poly;
+      for(let a=0;a<3&&q.length;a++){const n=[0,0,0];n[a]=1;const m=[0,0,0];m[a]=-1;
+        if(P.q[a]===1)q=clipPoly(q,m,-.5);else if(P.q[a]===-1)q=clipPoly(q,n,-.5);else{q=clipPoly(q,n,.5);if(q.length)q=clipPoly(q,m,.5);}}
+      if(q.length>2&&polyArea(q)>.004)P.polys.push({poly:q,color:planes[i].color,n:planes[i].n});});}
+  const sig=polys=>polys.map(s=>s.color+':'+[...new Set(s.poly.map(p=>p.map(v=>(Math.round(v*20)/20+0).toFixed(2)).join(',')))].sort().join(';')).sort().join('|');
+  const find=q=>positions.findIndex(P=>P.q.every((v,i)=>v===q[i]));
+  const cands=positions.map(()=>[]);
+  positions.forEach((home,p)=>ROTS.forEach((R,ri)=>{
+    const to=find(R(home.q).map(Math.round));if(home.type===1&&to!==p)return;
+    const polys=home.polys.map(s=>({poly:s.poly.map(R),color:s.color,n:R(s.n)}));
+    cands[to].push({p,ri,polys,sig:sig(polys)});}));
+  /* pilihan unik untuk antarmuka; keadaan selesai selalu pilihan pertama */
+  const choices=cands.map((c,q)=>{const seen=new Map();const sorted=c.slice().sort((a,b)=>(a.p!==q||a.ri!==0)-(b.p!==q||b.ri!==0)||a.p-b.p||a.ri-b.ri);
+    for(const x of sorted)if(!seen.has(x.sig))seen.set(x.sig,x);return [...seen.values()];});
+  return {id,def:D,positions,cands,choices,planes};
+}
+function faceRotations(){
+  const x=[5,1,0,2,4,3],y=[0,5,1,3,2,4],all=[[0,1,2,3,4,5]],seen=new Set(['012345']);
+  for(let h=0;h<all.length;h++)for(const g of [x,y]){const r=all[h].map(f=>g[f]);if(!seen.has(r.join(''))){seen.add(r.join(''));all.push(r);}}return all;
+}
+let CENTER_MACROS=null;
+function centerMacros(){
+  if(CENTER_MACROS)return CENTER_MACROS;
+  const M=(f,k)=>[f,k];const half=[M(0,1),M(1,1),M(4,1),M(0,2),M(1,3),M(4,3)];const A=half.concat(half);
+  /* [M E M', U] ditulis ulang hanya dengan putaran sisi luar */
+  const P=makeCuboid(3,3,3),slice=(a,k)=>[P.layerAt[a][1],k];
+  const raw=[slice(0,1),slice(1,1),slice(0,3),P.mv(0,0,1),slice(0,1),slice(1,3),slice(0,3),P.mv(0,0,3)];
+  let frame=[0,1,2,3,4,5];const B=[];
+  const axisFaces=[[1,4],[0,3],[2,5]],nrm=CUBE_FACES.map(F=>F.n);
+  for(const [li,k] of raw){const L=P.layers[li];
+    if(L.depth===0){B.push([frame.indexOf(L.face),k]);continue;}
+    const a=L.ax,[f1,f2]=axisFaces[a],kk=L.face===f1?k:(4-k)%4;
+    /* lapisan tengah = kedua sisi luar diputar balik + seluruh kubus diputar */
+    B.push([frame.indexOf(f1),(4-kk)%4],[frame.indexOf(f2),kk]);
+    const ang=-Math.PI/2*kk,move=nrm.map(n=>{const r=V.rot(n,nrm[f1],ang);return nrm.findIndex(m=>V.len(V.sub(m,r))<1e-6);});
+    frame=frame.map(f=>move[f]);}
+  const inv=s=>s.slice().reverse().map(([f,k])=>[f,4-k]);
+  const list=[],seen=new Set();
+  for(const base of [A,B,inv(B)])for(const r of faceRotations()){
+    const seq=base.map(([f,k])=>[r[f],k]),v=[0,0,0,0,0,0];for(const [f,k] of seq)v[f]=(v[f]+k)%4;
+    /* pastikan hanya titik tengah yang berubah */
+    const st=P.solved();for(const [f,k] of seq)P.apply(st,...P.mv(f,0,k));
+    if(st.some((c,i)=>c!==P.stickers[i].face))throw new Error('rumus tengah salah');
+    const key=v.join('');if(key!=='000000'&&!seen.has(key)){seen.add(key);list.push({seq,v});}}
+  return CENTER_MACROS=list;
+}
+/* r: sisa putaran tiap titik tengah; hasil: gerakan yang mengembalikannya */
+function fixCenters(r){
+  const code=v=>v.reduce((a,x)=>a*4+x,0),list=centerMacros(),best=new Map([[code(r),{d:0,v:r,path:[]}]]);
+  const open=[code(r)];const done=new Set();
+  while(open.length){let bi=0;for(let i=1;i<open.length;i++)if(best.get(open[i]).d<best.get(open[bi]).d)bi=i;
+    const k=open.splice(bi,1)[0];if(done.has(k))continue;done.add(k);const cur=best.get(k);if(k===0)return cur.path;
+    for(const m of list){const v=cur.v.map((x,i)=>(x+m.v[i])%4),nk=code(v),d=cur.d+m.seq.length,old=best.get(nk);
+      if(!old||d<old.d){best.set(nk,{d,v,path:cur.path.concat(m.seq)});open.push(nk);}}}
+  throw new Error('titik tengah tidak bisa diperbaiki');
+}
+/* pick[i] = indeks pilihan untuk posisi i */
+function solveMod(M,pick){
+  const k=initK(),P=k.P,pos=M.positions;
+  if(pick.some(v=>v===undefined||v<0))throw new UserError('Masih ada keping yang belum dipilih. Isi semua '+pos.length+' posisi.');
+  const opts=pos.map((_,q)=>{const s=M.choices[q][pick[q]].sig;return M.cands[q].filter(c=>c.sig===s);});
+  const stickerAt=(q,n)=>P.stickers.findIndex(s=>s.cubie.every((v,i)=>Math.round(v)===q[i])&&V.len(V.sub(s.n,n))<.01);
+  const facelets=(q,c)=>{const home=pos[c.p].q,R=ROTS[c.ri];return CUBE_FACES.map((F,f)=>({F,f})).filter(({F})=>V.dot(F.n,home)>0).map(({F,f})=>[stickerAt(pos[q].q,R(F.n).map(Math.round)),f]);};
+  /* cari penempatan keping yang sah untuk satu golongan, per paritas */
+  const group=type=>{
+    const idx=pos.map((p,i)=>i).filter(i=>pos[i].type===type),set=type===3?k.corners:k.edges,res=[null,null],used=new Set(),state=P.solved();let steps=0;
+    const rec=n=>{if(res[0]&&res[1])return;if(++steps>400000)return;
+      if(n===idx.length){const p=[],o=[];set.forEach((g,i)=>{const cols=g.map(s=>state[s]);set.forEach((h,c)=>{for(let r=0;r<g.length;r++)if(h.every((x,j)=>P.stickers[x].face===cols[(j+r)%g.length])){p[i]=c;o[i]=r;}});});
+        if(o.reduce((a,b)=>a+b,0)%g0(type))return;const par=permParity(p);if(!res[par])res[par]=state.slice();return;}
+      const q=idx[n];for(const c of opts[q]){if(used.has(c.p))continue;used.add(c.p);for(const [t,f] of facelets(q,c))state[t]=f;rec(n+1);used.delete(c.p);}};
+    const g0=t=>t===3?3:2;rec(0);return res;};
+  const dup=type=>{const cnt={};pos.forEach((p,q)=>{if(p.type===type){const s=opts[q].map(c=>c.p).sort((a,b)=>a-b);const key=[...new Set(s)].join();cnt[key]=(cnt[key]||0)+1;}});
+    return Object.entries(cnt).some(([key,n])=>n>key.split(',').length);};
+  if(dup(3)||dup(2))throw new UserError('Ada keping yang sama dipilih dua kali. Setiap keping hanya ada satu di rubik asli.');
+  const C=group(3),E=group(2);
+  if(!C[0]&&!C[1])throw new UserError('Susunan keping SUDUT tidak mungkin: ada keping terisi dua kali atau salah satu sudut terpelintir. Periksa lagi 8 posisi sudut.');
+  if(!E[0]&&!E[1])throw new UserError('Susunan keping TEPI tidak mungkin: ada keping terisi dua kali atau salah satu tepi terbalik. Periksa lagi 12 posisi tepi.');
+  /* putaran titik tengah */
+  const cpos=pos.map((p,i)=>i).filter(i=>pos[i].type===1),face=q=>CUBE_FACES.findIndex(F=>V.dot(F.n,pos[q].q)>0);
+  const turnOf=(q,c)=>{const f=face(q),R=ROTS[c.ri],n=CUBE_FACES[f].n,a=Math.abs(n[0])?[0,1,0]:[1,0,0];
+    for(let t=0;t<4;t++)if(V.len(V.sub(V.rot(a,n,-t*Math.PI/2),R(a)))<1e-6)return t;return 0;};
+  let found=null;
+  for(const par of [0,1]){if(found||!C[par]||!E[par])continue;
+    const turns=[0,0,0,0,0,0];for(const q of cpos)turns[face(q)]=turnOf(q,opts[q][0]);
+    if(turns.reduce((a,b)=>a+b,0)%2!==par){let ok=false;for(const q of cpos){const alt=opts[q].map(c=>turnOf(q,c)).find(t=>(t-turns[face(q)]+4)%2===1);if(alt!==undefined){turns[face(q)]=alt;ok=true;break;}}if(!ok)continue;}
+    found={par,turns};}
+  if(!found)throw new UserError('Susunan ini tidak mungkin: ada dua keping yang tertukar atau putaran salah satu keping tengah salah dipilih. Periksa lagi, terutama arah keping tengah.');
+  const state=P.solved();pos.forEach((p,q)=>{if(p.type===1)return;const src=p.type===3?C[found.par]:E[found.par];const set=p.type===3?k.corners:k.edges;
+    for(const g of set)if(P.stickers[g[0]].cubie.every((v,i)=>Math.round(v)===p.q[i]))for(const s of g)state[s]=src[s];});
+  const main=solve3(state,1500);
+  const rest=found.turns.slice();for(const [f,t] of main)rest[f]=(rest[f]+t)%4;
+  const fix=fixCenters(rest);
+  const L=m=>P.mv(m[0],0,m[1]),stages=[{name:'Susun sudut dan tepi',moves:main.map(L)}];
+  if(fix.length)stages.push({name:'Luruskan arah keping tengah',moves:P.simplify(fix.map(L))});
+  return stages.filter(s=>s.moves.length);
+}
+/* ===== Pintu masuk solver (dipakai halaman dan pekerja latar) ===== */
+const PCACHE={};
+function getPuzzle(job){
+  const k=job.kind+(job.dim?job.dim.join('x'):'')+(job.N||'');
+  if(PCACHE[k])return PCACHE[k];
+  return PCACHE[k]=job.kind==='cube'||job.kind==='box'?makeCuboid(...job.dim):job.kind==='minx'?makeMinx(job.N):job.kind==='pyra'?makePyraminx():job.kind==='skewb'?makeSkewb():null;
+}
+/* Kilominx tidak punya titik tengah: susunan warna sisi dibaca dari hubungan antar sudut */
+function kiloScheme(P,state){
+  const gs=pieces(P).map(g=>pieceFrom(P,g[0],g));
+  const triples=[];for(const g of gs){const c=g.map(i=>state[i]);for(let r=0;r<3;r++)triples.push([c[r],c[(r+1)%3],c[(r+2)%3]]);}
+  const faces=g=>g.map(i=>P.stickers[i].face),t=[];
+  faces(gs[0]).forEach((f,j)=>t[f]=state[gs[0][j]]);
+  const bad=()=>{throw new UserError('Warna sudut tidak membentuk susunan Megaminx yang konsisten. Periksa lagi: tiap sudut harus berisi 3 warna yang memang bertetangga.');};
+  for(let n=0;n<40;n++){let moved=false;
+    for(const g of gs){const f=faces(g);for(let r=0;r<3;r++){const a=f[r],b=f[(r+1)%3],c=f[(r+2)%3];
+      if(t[a]!==undefined&&t[b]!==undefined&&t[c]===undefined){const m=triples.filter(x=>x[0]===t[a]&&x[1]===t[b]);if(m.length!==1)bad();t[c]=m[0][2];moved=true;}}}
+    if(!moved)break;}
+  if(t.filter(x=>x!==undefined).length!==12||new Set(t).size!==12)bad();
+  return t;
+}
+function validateMinx(P,s){
+  const goal=P.solved(),pc=new Map();for(const g of pieces(P))for(const q of g)pc.set(q,g);
+  const where=g=>[...new Set(g.map(i=>P.faces[P.stickers[i].face].name))].join(' / ');
+  for(const o of orbitsOf(P,P.layers.map((_,i)=>i)).filter(o=>o.length>1)){
+    const size=pc.get(o[0]).length;
+    if(size===1){const c={};o.forEach(i=>c[s[i]]=(c[s[i]]||0)+1);const b=P.faces.findIndex((_,f)=>(c[f]||0)!==o.length/12);
+      if(b>=0)throw new UserError('Potongan tengah di sisi '+where([o[0]])+' dan posisi kembarannya harus berisi tiap warna tepat '+o.length/12+' buah. Periksa lagi sisi-sisinya.');continue;}
+    const seen=new Set(),reps=[];for(const i of o){if(seen.has(i))continue;for(const q of pc.get(i))seen.add(q);reps.push(i);}
+    const isWing=reps.length===60;
+    const tup=reps.map(i=>pieceFrom(P,i,pc.get(i))),norm=a=>isWing?[a.join()]:a.map((_,r)=>a.slice(r).concat(a.slice(0,r)).join());
+    const want=new Map();tup.forEach((t,n)=>norm(t.map(i=>goal[i])).forEach((k,r)=>want.set(k,[n,r])));
+    const perm=[],used=new Set();let turn=0;
+    tup.forEach(t=>{const f=want.get(t.map(i=>s[i]).join());
+      if(!f||used.has(f[0]))throw new UserError('Ada keping yang warnanya tidak mungkin atau terisi dua kali di sisi '+where(t)+' (warna '+t.map(i=>MINX_COLORS[s[i]]?P.colors[s[i]][0]:'?').join(' + ')+').');
+      used.add(f[0]);perm.push(f[0]);turn+=f[1];});
+    if(!isWing){
+      if(turn%tup[0].length)throw new UserError(tup[0].length===3?'Ada satu sudut yang terpelintir (atau salah isi warna).':'Ada satu tepi yang terbalik (atau salah isi warna).');
+      if(permParity(perm))throw new UserError('Ada dua keping yang tertukar (atau salah isi warna). Periksa lagi '+(tup[0].length===3?'sudut':'tepi tengah')+'.');
+    }
+  }
+}
+function solveMinxInput(P,input,progress){
+  checkCounts(P,input);const N=P.N;let t;
+  if(N%2){const per=P.stickers.length/12;t=P.faces.map((_,f)=>input[f*per]);
+    if(new Set(t).size!==12)throw new UserError('Warna titik tengah kedua belas sisi harus berbeda semua.');}
+  else t=kiloScheme(P,input);
+  const s=input.map(c=>t.indexOf(c));
+  /* pesan kesalahan memakai warna asli pengguna */
+  const Q=Object.create(P);Q.colors=t.map(c=>P.colors[c]);validateMinx(Object.assign(Q,{_pieces:pieces(P)}),s);
+  return solveMinx(P,s,progress);
+}
+/* semua hasil diperiksa ulang: kalau tidak benar-benar selesai, isian dianggap salah */
+function SOLVE(job,progress){
+  const stages=solveJob(job,progress);
+  if(['cube','box','minx','pyra','skewb'].includes(job.kind)){
+    const P=getPuzzle(job),end=job.state.slice();for(const g of stages)P.run(end,g.moves);
+    if(!P.faces.every((F,f)=>new Set(end.filter((_,i)=>P.stickers[i].face===f)).size===1))
+      throw new UserError('Susunan warna ini tidak mungkin ada pada rubik asli (biasanya ada satu keping yang warnanya terbalik saat diisi). Periksa lagi, terutama blok-blok tepi.');
+  }
+  return stages;
+}
+function solveJob(job,progress){
+  const P=getPuzzle(job);if(P&&job.colors)P.colors=job.colors;
+  switch(job.kind){
+    case 'cube':return solveCube(P,job.state,progress);
+    case 'box':return {'3x1x3':solveFloppy,'2x3x2':solve223,'3x2x3':solve332,'3x4x3':solve334}[job.dim.join('x')](P,job.state);
+    case 'minx':return solveMinxInput(P,job.state,progress);
+    case 'pyra':return solvePyraminx(P,job.state);
+    case 'skewb':return solveSkewb(P,job.state);
+    case 'gear':{const m=solveGear(job.corners,job.edges);return m.length?[{name:'Selesaikan Gear Cube',moves:m}]:[];}
+    case 'clock':{const m=solveClock(job.state);const f=m.filter(x=>!x.m.back),b=m.filter(x=>x.m.back);return [{name:'Sisi depan jam',moves:f},{name:'Sisi belakang jam',moves:b}].filter(g=>g.moves.length);}
+    case 'sq1':return solveSq1(job.state);
+    case 'mod':return solveMod(makeMod(job.id,job.opts),job.pick);
+  }
+  throw new Error('Jenis rubik tidak dikenal');
+}
+</script>
+<script>
+/* ===== Alat tampilan: elemen, jaring-jaring 2D, dan kanvas 3D ===== */
+const $=s=>document.querySelector(s);
+function h(tag,attrs,...kids){
+  const e=document.createElement(tag);
+  for(const k in attrs||{}){const v=attrs[k];if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(k==='html')e.innerHTML=v;else if(v!==false&&v!==undefined&&v!==null)e.setAttribute(k,v===true?'':v);}
+  for(const c of kids.flat())if(c!==null&&c!==undefined&&c!==false)e.append(c);return e;
+}
+function svg(tag,attrs,...kids){const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const k in attrs||{})e.setAttribute(k,attrs[k]);for(const c of kids.flat())if(c!==null&&c!==undefined)e.append(c);return e;}
+const EMPTY='#8a909c';
+/* --- model sisi untuk 2D --- */
+function faceUp(n){const u=Math.abs(n[1])>.9?[0,0,n[1]>0?-1:1]:[0,1,0];return V.norm(V.sub(u,V.mul(n,V.dot(u,n))));}
+function faceShapes(P){
+  return P.faces.map((F,i)=>{
+    let verts=F.verts;
+    if(!verts){const n=F.n,r=F.r,d=F.d,h0=V.dot(P.stickers[F.start].poly[0],n),w=F.cols?F.cols/2:1.5,t=F.rows?F.rows/2:1.5;
+      verts=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>V.add(V.mul(n,h0),V.add(V.mul(r,a*w),V.mul(d,b*t))));}
+    const up=faceUp(F.n),right=V.cross(up,F.n),to=p=>[V.dot(p,right),-V.dot(p,up)];
+    return {i,name:F.name,n:F.n,verts,to,stickers:P.stickers.map((s,j)=>j).filter(j=>P.stickers[j].face===i)};
+  });
+}
+const same3=(a,b)=>V.len(V.sub(a,b))<1e-5;
+/* tempelkan sisi anak ke sisi induk pada rusuk bersama (dibuka seperti kardus) */
+function unfold(shapes,tree){
+  const place=[];
+  for(const [child,parent,off] of tree){
+    const S=shapes[child];
+    if(parent<0){const c=S.to(V.avg(S.verts));place[child]=p=>{const q=S.to(p);return [q[0]-c[0]+off[0],q[1]-c[1]+off[1]];};continue;}
+    const shared=S.verts.filter(v=>shapes[parent].verts.some(w=>same3(v,w)));
+    const [a,b]=shared.map(S.to),[A,B]=shared.map(place[parent]);
+    const ang=Math.atan2(B[1]-A[1],B[0]-A[0])-Math.atan2(b[1]-a[1],b[0]-a[0]),c=Math.cos(ang),s=Math.sin(ang);
+    place[child]=p=>{const q=S.to(p),x=q[0]-a[0],y=q[1]-a[1];return [A[0]+x*c-y*s,A[1]+x*s+y*c];};
+  }
+  return place;
+}
+function netTree(P){
+  if(P.faces.length===12){const t=[[0,-1,[0,0]]];for(let i=1;i<6;i++)t.push([i,0]);
+    const dx=P.faces[0].verts?V.len(V.sub(P.faces[0].verts[0],P.faces[0].center))*5.35:12;t.push([6,-1,[dx,0]]);for(let i=7;i<12;i++)t.push([i,6]);return t;}
+  if(P.faces.length===4)return [[0,-1,[0,0]],[1,0],[2,0],[3,0]];
+  return [[2,-1,[0,0]],[0,2],[3,2],[4,2],[1,2],[5,1]];
+}
+const pts=a=>a.map(p=>p[0].toFixed(3)+','+p[1].toFixed(3)).join(' ');
+/* --- kanvas 3D sederhana --- */
+class View3D{
+  constructor(canvas,radius){this.cv=canvas;this.r=radius;this.yaw=-35;this.pitch=28;this.onclick=null;this.draw=()=>{};
+    let last=null,moved=0;
+    canvas.addEventListener('pointerdown',e=>{last=[e.clientX,e.clientY];moved=0;canvas.setPointerCapture(e.pointerId);});
+    canvas.addEventListener('pointermove',e=>{if(!last)return;const dx=e.clientX-last[0],dy=e.clientY-last[1];moved+=Math.abs(dx)+Math.abs(dy);
+      this.yaw+=dx*.6;this.pitch=Math.max(-89,Math.min(89,this.pitch+dy*.6));last=[e.clientX,e.clientY];this.draw();});
+    canvas.addEventListener('pointerup',e=>{if(last&&moved<6&&this.onclick){const b=canvas.getBoundingClientRect();this.onclick(e.clientX-b.left,e.clientY-b.top);}last=null;});
+    if(window.ResizeObserver)new ResizeObserver(()=>this.draw()).observe(canvas);
+  }
+  rot(p){const d=Math.PI/180,cy=Math.cos(this.yaw*d),sy=Math.sin(this.yaw*d),cp=Math.cos(this.pitch*d),sp=Math.sin(this.pitch*d);
+    const x=p[0]*cy+p[2]*sy,z=-p[0]*sy+p[2]*cy;return [x,p[1]*cp-z*sp,p[1]*sp+z*cp];}
+  eye(){const a=this.rot([1,0,0]),b=this.rot([0,1,0]),c=this.rot([0,0,1]);return [a[2],b[2],c[2]];}
+  begin(){const cv=this.cv,dpr=window.devicePixelRatio||1,w=cv.clientWidth||300,h_=cv.clientHeight||300;
+    if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h_*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h_*dpr);}
+    const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h_);g.lineJoin='round';
+    this.g=g;this.cx=w/2;this.cy=h_/2;this.s=Math.min(w,h_)/2/this.r*.93;this.hits=[];return g;}
+  xy(p){const q=this.rot(p);return [this.cx+q[0]*this.s,this.cy-q[1]*this.s];}
+  path(poly){const g=this.g,q=poly.map(p=>this.xy(p));g.beginPath();q.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();return q;}
+  /* o: {fill, n, inset, dim, stroke, id} */
+  poly(pts_,o){
+    const nz=this.rot(o.n)[2];if(nz<=.001)return;
+    const g=this.g;let q=this.path(pts_);if(o.id!==undefined)this.hits.push([o.id,q]);
+    if(o.inset){g.fillStyle='#14161b';g.fill();g.strokeStyle='#14161b';g.lineWidth=1;g.stroke();const c=V.avg(pts_);q=this.path(pts_.map(p=>V.add(c,V.mul(V.sub(p,c),o.inset))));}
+    g.fillStyle=shade(o.fill,(o.dim?.52:1)*(.72+.28*Math.min(1,nz*1.15)));g.fill();
+    g.strokeStyle=o.stroke||g.fillStyle;g.lineWidth=o.lw||.8;g.stroke();
+  }
+  hit(x,y){for(let i=this.hits.length-1;i>=0;i--){const q=this.hits[i][1];let inside=false;for(let a=0,b=q.length-1;a<q.length;b=a++)
+      if((q[a][1]>y)!==(q[b][1]>y)&&x<(q[b][0]-q[a][0])*(y-q[a][1])/(q[b][1]-q[a][1])+q[a][0])inside=!inside;if(inside)return this.hits[i][0];}return null;}
+  /* panah melingkar mengelilingi sumbu; hanya bagian depan jika frontOnly */
+  arrow(center,axis,radius,angle,frontOnly){
+    const a=Math.abs(axis[0])<.9?[1,0,0]:[0,1,0],u=V.norm(V.cross(axis,a)),w=V.cross(axis,u),eye=this.eye();
+    const flat=V.sub(eye,V.mul(axis,V.dot(eye,axis)));const mid=V.len(flat)>.3?V.norm(flat):u;
+    const span=Math.min(2.5,Math.max(1.1,Math.abs(angle)*(frontOnly?1:1.4))),sg=Math.sign(angle)||1,P_=[];
+    for(let i=0;i<=30;i++){const t=sg*span*(i/30-.5);P_.push(V.add(center,V.mul(V.rot(mid,axis,t),radius)));}
+    const q=P_.map(p=>this.xy(p)),g=this.g,e=q[30],b=q[27],d=Math.atan2(e[1]-b[1],e[0]-b[0]);
+    for(const [col,w_] of [['#101114',9],['#ff2d95',5]]){g.strokeStyle=col;g.fillStyle=col;g.lineWidth=w_;g.lineCap='round';g.beginPath();q.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();
+      const s=w_*1.9+4;g.beginPath();g.moveTo(e[0]+Math.cos(d)*s,e[1]+Math.sin(d)*s);g.lineTo(e[0]+Math.cos(d+2.4)*s,e[1]+Math.sin(d+2.4)*s);g.lineTo(e[0]+Math.cos(d-2.4)*s,e[1]+Math.sin(d-2.4)*s);g.closePath();g.fill();g.lineWidth=2;g.stroke();}
+  }
+  label(p,n,text){if(this.rot(n)[2]<.12)return;const g=this.g,[x,y]=this.xy(p);g.font='700 12px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';
+    const w=g.measureText(text).width+12;g.fillStyle='rgba(15,17,22,.78)';g.fillRect(x-w/2,y-10,w,20);g.fillStyle='#fff';g.fillText(text,x,y+.5);}
+  /* putar kamera agar arah n terlihat */
+  look(n){if(this.rot(n)[2]>.22)return;
+    const tries=[[-35,28],[35,28],[-145,28],[145,28],[-35,-32],[35,-32],[145,-32],[-145,-32]],from=[this.yaw,this.pitch];let best=null,bs=-9;
+    for(const [y,p] of tries){this.yaw=y;this.pitch=p;const s=this.rot(n)[2];if(s>bs+.12){bs=s;best=[y,p];}}
+    [this.yaw,this.pitch]=from;let dy=((best[0]-from[0])%360+540)%360-180;const dp=best[1]-from[1],t0=performance.now();
+    const step=now=>{const t=Math.min(1,(now-t0)/320);this.yaw=from[0]+dy*t;this.pitch=from[1]+dp*t;this.draw();if(t<1)requestAnimationFrame(step);};requestAnimationFrame(step);
+  }
+}
+const SHADE=new Map();
+function shade(hex,f){const k=hex+(f*50|0);let v=SHADE.get(k);if(!v){const n=parseInt(hex.slice(1),16),g=(f*50|0)/50;v='rgb('+[n>>16,n>>8&255,n&255].map(c=>Math.round(c*g)).join(',')+')';SHADE.set(k,v);}return v;}
+/* ===== Adaptor puzzle berbasis stiker ===== */
+const MINX_CODE=['U','F','R','BR','BL','L','D','DB','DBL','DFL','DFR','DBR'];
+const VNAME={U:'ATAS',L:'DEPAN-KIRI',R:'DEPAN-KANAN',B:'BELAKANG'};
+const SKEWB_VN={R:'Bawah-Belakang-Kanan',L:'Bawah-Depan-Kiri',U:'Atas-Belakang-Kiri',B:'Bawah-Belakang-Kiri'};
+const CW=s=>s>0?'searah jarum jam':'berlawanan jarum jam';
+function allowedMoves(job,P){
+  const out=[],add=(li,ks)=>ks.forEach(k=>out.push([li,k]));
+  if(job.kind==='box'){const d=job.dim.join('x'),side=()=>[1,4,2,5].forEach(f=>add(P.L(f,0),[2/(4/P.layers[P.L(f,0)].order)]));
+    if(d!=='3x1x3'){[0,3].forEach(f=>add(P.L(f,0),[1,2,3]));}if(d==='2x3x2')add(P.L(0,1),[1,2,3]);if(d==='3x4x3'){add(P.L(0,1),[1,2,3]);add(P.L(3,1),[1,2,3]);}
+    [1,4,2,5].forEach(f=>add(P.L(f,0),[1]));}
+  else P.layers.forEach((L,li)=>{for(let k=1;k<L.order;k++)add(li,[k]);});
+  return out;
+}
+function fixedStickers(job,P){
+  const set=new Set(),mid=F=>F.start+((F.rows-1)/2)*F.cols+(F.cols-1)/2;
+  if(job.kind==='cube'&&job.dim[0]%2)P.faces.forEach(F=>set.add(mid(F)));
+  if(job.kind==='box'){const d=job.dim.join('x');P.faces.forEach((F,f)=>{if(F.rows%2&&F.cols%2&&(d==='3x1x3'||((d==='3x2x3'||d==='3x4x3')&&(f===0||f===3))))set.add(mid(F));});}
+  if(job.kind==='minx'&&job.N%2){const per=P.stickers.length/12;for(let f=0;f<12;f++)set.add(f*per);}
+  return set;
+}
+function stickerAdapter(base,title){
+  const P=getPuzzle(base),shapes=faceShapes(P),solved=P.solved(),fixed=fixedStickers(base,P);
+  const radius=Math.max(...shapes.flatMap(s=>s.verts.map(V.len)));
+  let colors=P.colors.map(c=>c.slice()),state=solved.map((c,i)=>fixed.has(i)?c:-1),sel=0,single=null,mode=Math.max(...(base.dim||[base.N||3]))>5?'one':'net',cur=0,host=null,saveCb=()=>{};
+  const cubeLike=base.kind==='cube'||base.kind==='box'||base.kind==='skewb';
+  /* --- isian warna --- */
+  function drawBoard(){
+    const box=host.querySelector('.board');box.innerHTML='';
+    const S=svg('svg',{class:'net'});const polys=[],texts=[];let list,place;
+    if(mode==='net'){place=unfold(shapes,netTree(P));list=shapes.map(s=>s.i);}
+    else{place=shapes.map(s=>p=>s.to(p));list=[cur];}
+    const all=[];
+    for(const f of list){const sh=shapes[f],g=svg('g',{});
+      for(const i of sh.stickers){const q=P.stickers[i].poly.map(place[f]);all.push(...q);
+        const e=svg('polygon',{points:pts(q),'data-i':i,fill:state[i]<0?EMPTY:colors[state[i]][1],class:'st'+(state[i]<0?' empty':'')});g.append(e);}
+      g.append(svg('polygon',{points:pts(sh.verts.map(place[f])),class:'outline'}));S.append(g);
+      const c=place[f](V.avg(sh.verts));texts.push([c,sh.name,f]);}
+    const xs=all.map(p=>p[0]),ys=all.map(p=>p[1]);let [x0,x1,y0,y1]=[Math.min(...xs),Math.max(...xs),Math.min(...ys),Math.max(...ys)];
+    const size=Math.max(x1-x0,y1-y0),fs=size*(mode==='net'?.022:.042);
+    if(mode==='net')for(const [c,name] of texts){const minx=shapes.length===12,f2=minx?fs*.78:fs,words=minx?name.split(' '):[name],y=c[1]-(fixed.size&&!minx?fs*1.5:minx?(words.length-1)*f2*.5:0);
+      const t=svg('text',{x:c[0],y,'font-size':f2,class:'flabel'});words.forEach((w,i)=>{const ts=svg('tspan',{x:c[0],dy:i?'1.05em':0});ts.textContent=w;t.append(ts);});S.append(t);}
+    else{const sh=shapes[cur],c=sh.to(V.avg(sh.verts));let m=0;
+      sh.verts.forEach((a,j)=>{const b=sh.verts[(j+1)%sh.verts.length];const nb=shapes.find(o=>o.i!==cur&&o.verts.some(w=>same3(w,a))&&o.verts.some(w=>same3(w,b)));
+        const A=sh.to(a),B=sh.to(b),mid=[(A[0]+B[0])/2,(A[1]+B[1])/2];let dx=mid[0]-c[0],dy=mid[1]-c[1];const l=Math.hypot(dx,dy);dx/=l;dy/=l;
+        const tx=mid[0]+dx*fs*1.15,ty=mid[1]+dy*fs*1.15;let ang=Math.atan2(B[1]-A[1],B[0]-A[0])*180/Math.PI;if(ang>90)ang-=180;if(ang<-90)ang+=180;
+        const center=fixed.size?[...fixed].find(i=>P.stickers[i].face===nb.i):undefined;
+        const t=svg('text',{x:tx,y:ty,'font-size':fs*.82,class:'nlabel',transform:`rotate(${ang} ${tx} ${ty})`});
+        t.textContent='sisi '+nb.name+(center!==undefined&&state[center]>=0?' ('+colors[state[center]][0]+')':'');t.addEventListener('click',()=>{cur=nb.i;drawAll();});S.append(t);m=Math.max(m,fs*2);});
+      x0-=m;x1+=m;y0-=m;y1+=m;}
+    const pad=size*.02;S.setAttribute('viewBox',[x0-pad,y0-pad,x1-x0+2*pad,y1-y0+2*pad].join(' '));
+    const paint=e=>{const t=document.elementFromPoint(e.clientX,e.clientY);if(!t||t.dataset.i===undefined||!S.contains(t))return;const i=+t.dataset.i;if(state[i]===sel)return;
+      state[i]=sel;t.setAttribute('fill',sel<0?EMPTY:colors[sel][1]);t.classList.toggle('empty',sel<0);counts();saveCb();};
+    S.addEventListener('pointerdown',e=>{S.setPointerCapture(e.pointerId);paint(e);});
+    S.addEventListener('pointermove',e=>{if(e.buttons&1||e.pointerType==='touch')paint(e);});
+    box.append(S);
+  }
+  function counts(){
+    const need={},got={};solved.forEach(c=>need[c]=(need[c]||0)+1);state.forEach(c=>got[c]=(got[c]||0)+1);
+    host.querySelectorAll('.sw[data-c]').forEach(b=>{const c=+b.dataset.c,e=b.querySelector('small'),n=got[c]||0;e.textContent=n+'/'+need[c];b.classList.toggle('full',n===need[c]);b.classList.toggle('over',n>need[c]);});
+    host.querySelector('.left').textContent=got[-1]?'Masih '+got[-1]+' blok belum diwarnai':'Semua blok sudah diwarnai';
+    host.querySelectorAll('.ftab').forEach(b=>{const f=+b.dataset.f,left=shapes[f].stickers.filter(i=>state[i]<0).length;b.querySelector('small').textContent=left?left+' kosong':'lengkap';});
+  }
+  function drawAll(){
+    const pal=host.querySelector('.palette');pal.innerHTML='';
+    const used=[...new Set(solved)].sort((a,b)=>a-b);
+    for(const c of used)pal.append(h('button',{class:'sw'+(sel===c?' on':''),'data-c':c,onclick:()=>{sel=c;drawAll();}},h('i',{style:'background:'+colors[c][1]}),h('span',{},colors[c][0]),h('small',{})));
+    pal.append(h('button',{class:'sw'+(sel===-1?' on':''),onclick:()=>{sel=-1;drawAll();}},h('i',{class:'er'}),h('span',{},'Hapus')));
+    const tabs=host.querySelector('.tabs');tabs.innerHTML='';
+    for(const m of [['net','Peta semua sisi'],['one','Satu sisi (besar)']])tabs.append(h('button',{class:'chip'+(mode===m[0]?' on':''),onclick:()=>{mode=m[0];drawAll();}},m[1]));
+    const ft=host.querySelector('.ftabs');ft.innerHTML='';
+    if(mode==='one'){shapes.forEach(s=>ft.append(h('button',{class:'ftab chip'+(cur===s.i?' on':''),'data-f':s.i,onclick:()=>{cur=s.i;drawAll();}},h('b',{},s.name),h('small',{}))));
+      ft.append(h('div',{class:'row'},h('button',{class:'btn',onclick:()=>{cur=(cur+shapes.length-1)%shapes.length;drawAll();}},'‹ Sisi sebelumnya'),h('button',{class:'btn',onclick:()=>{cur=(cur+1)%shapes.length;drawAll();}},'Sisi berikutnya ›')));}
+    drawBoard();counts();
+  }
+  function editor(){
+    const used=[...new Set(solved)].sort((a,b)=>a-b);
+    return h('details',{},h('summary',{},'Warna rubikku berbeda? Ubah nama atau warna palet di sini'),h('div',{class:'edit'},used.map(c=>h('label',{},
+      h('input',{type:'color',value:colors[c][1],oninput:e=>{colors[c][1]=e.target.value;drawAll();saveCb();}}),
+      h('input',{type:'text',value:colors[c][0],oninput:e=>{colors[c][0]=e.target.value;drawAll();saveCb();}})))));
+  }
+  const holdText=()=>{
+    const common='Pilih warna di palet, lalu ketuk (atau seret) pada blok. ';
+    if(base.kind==='minx')return common+(base.N%2?'<b>Titik tengah</b> tiap sisi menentukan posisi: pegang rubik dengan warna tengah Atas dan Depan sesuai peta, dan jangan mengubah posisi pegang. Warna tengah sudah diisi susunan umum; ganti kalau rubikmu berbeda.':'Kilominx tidak punya titik tengah, jadi pilih satu sisi sebagai Atas dan satu sisi di depannya sebagai Depan, lalu <b>jangan mengubah posisi pegang</b>.')+' Gunakan mode "Satu sisi" dan ikuti tulisan nama sisi tetangga di sekelilingnya.';
+    if(base.kind==='pyra')return common+'Taruh Pyraminx dengan satu muka di bawah dan satu muka menghadapmu (Depan). Posisi pegang ini harus tetap sampai selesai.';
+    if(base.kind==='skewb')return common+'Pegang dengan satu sisi menghadapmu (Depan) dan satu di Atas. Selama mengikuti langkah, jangan memutar posisi pegang.';
+    const odd=base.kind==='cube'&&base.dim[0]%2;
+    return common+(odd?'Pegang rubik dengan titik tengah warna <b>putih di Atas</b> dan <b>hijau di Depan</b> (atau sesuaikan titik tengah pada peta dengan rubikmu).':'Pilih satu sisi sebagai <b>Depan</b> dan satu sebagai <b>Atas</b>, lalu pertahankan posisi pegang itu sampai selesai.')+' Peta dibaca seperti kardus dibuka: <b>Atas</b> dilihat dengan sisi Depan di bagian bawah, <b>Bawah</b> dilihat dengan sisi Depan di bagian atas, sisi samping dilihat dengan Atas di bagian atas, dan <b>Belakang</b> berada di paling kanan.';
+  };
+  return {
+    title,base,
+    mount(el,onSave){host=el;saveCb=onSave;el.innerHTML='';
+      el.append(h('p',{class:'hold',html:holdText()}),h('div',{class:'tabs row'}),h('div',{class:'palette'}),h('p',{class:'left'}),h('div',{class:'ftabs'}),h('div',{class:'board'}),editor());drawAll();},
+    getData:()=>({state,colors}),
+    setData(d){if(d&&d.state&&d.state.length===state.length){state=d.state.slice();colors=d.colors||colors;}},
+    fill(kind){
+      if(kind==='empty')state=solved.map((c,i)=>fixed.has(i)?c:-1);
+      else{state=solved.slice();if(kind==='random'){const mv=allowedMoves(base,P),n=base.kind==='cube'||base.kind==='minx'?Math.max(40,P.layers.length*8):40;for(let i=0;i<n;i++)P.apply(state,...mv[Math.random()*mv.length|0]);}}
+      saveCb();drawAll();
+    },
+    job(){
+      const miss=state.findIndex(c=>c<0);
+      if(miss>=0){cur=P.stickers[miss].face;if(mode==='one')drawAll();throw new UserError('Masih ada '+state.filter(c=>c<0).length+' blok yang belum diwarnai (contohnya di sisi '+P.faces[P.stickers[miss].face].name+').');}
+      return Object.assign({},base,{state:state.slice(),colors:colors.map(c=>c.slice())});
+    },
+    /* --- pemutar langkah --- */
+    player(job){
+      const col=job.colors,hex=c=>col[c][1];
+      const centerOf=(st,f)=>{const i=[...fixed].find(i=>P.stickers[i].face===f);return i===undefined?'':' ('+col[st[i]][0].toLowerCase()+')';};
+      return {
+        start:()=>job.state.slice(),
+        apply:(s,m)=>P.apply(s.slice(),m[0],m[1]),
+        inverse:m=>[m[0],P.layers[m[0]].order-m[1]],
+        describe(st,m){
+          const L=P.layers[m[0]],k=m[1],o=L.order,s=k>o/2?k-o:k,half=o%2===0&&k===o/2;
+          if(base.kind==='pyra'){const v=L.vert;return {title:'Putar '+(L.tip?'UJUNG KECIL':'LAPISAN BESAR (ujung beserta lapisan di bawahnya)')+' pada sudut '+VNAME[v],sub:'120° '+CW(s)+', dilihat dari sudut '+VNAME[v],code:(L.tip?v.toLowerCase():v)+(s<0?"'":'')};}
+          if(base.kind==='skewb')return {title:'Putar SETENGAH kubus pada sudut '+SKEWB_VN[L.name],sub:'120° '+CW(s)+', dilihat tepat dari sudut itu. Sudut Atas-Depan-Kanan selalu diam.',code:L.name+(s<0?"'":'')};
+          if(base.kind==='minx'){const f=L.face,nm=P.faces[f].name.toUpperCase();
+            return {title:(L.depth?'Putar LAPISAN KE-'+(L.depth+1)+' (hanya lapisan itu) dari sisi ':'Putar sisi ')+nm+centerOf(st,f),sub:Math.abs(s)*72+'° ('+Math.abs(s)+' klik) '+CW(s)+', dilihat dari sisi '+nm,code:(L.depth?L.depth+1:'')+MINX_CODE[f]+(Math.abs(s)>1?'2':'')+(s<0?"'":'')};}
+          const f=L.face,F=P.faces[f],nm=F.name.toUpperCase(),mid=L.n%2&&L.depth===(L.n-1)/2&&L.n>1,opp=P.faces[(f+3)%6].name;
+          const what=mid?'Putar lapisan TENGAH (di antara sisi '+F.name+' dan '+opp+')':L.depth?'Putar LAPISAN KE-'+(L.depth+1)+' dari sisi '+nm+' (hanya lapisan itu)':'Putar sisi '+nm+centerOf(st,f);
+          return {title:what,sub:(half?'180° (setengah putaran)':'90° '+CW(s))+', dilihat dari sisi '+nm,code:(L.depth?L.depth+1:'')+F.key+(half?'2':s<0?"'":'')};
+        },
+        view(canvas){
+          const v=new View3D(canvas,radius*1.04);
+          const planes=shapes.map(s=>({n:s.n,h:V.dot(s.n,s.verts[0])}));
+          const capCache=new Map();
+          const cap=(axis,at)=>{const key=axis.join()+at;if(!capCache.has(key)){const q=planePoly([{n:axis,h:at}].concat(planes),0);capCache.set(key,q.length>2&&q.every(p=>V.len(p)<radius*1.5)?q:null);}return capCache.get(key);};
+          let last=null;
+          const render=(st,m,t,opt)=>{
+            last=[st,m,t,opt];v.begin();
+            const L=m?P.layers[m[0]]:null,set=m?new Set(P.members(m[0])):null,inset=Math.max(...(base.dim||[base.N||3]))>9?.86:.9;
+            const ang=m?P.angle(m[0],m[1])*t:0,R=p=>V.rot(p,L.axis,ang);
+            const stick=(i,moving,dim)=>{const s=P.stickers[i];v.poly(moving?s.poly.map(R):s.poly,{fill:hex(st[i]),n:moving?R(s.n):s.n,inset,dim});};
+            if(!m||t===0){P.stickers.forEach((s,i)=>stick(i,false,m&&opt.hl&&!set.has(i)));}
+            else{
+              const lo=L.lo,hi=L.hi<radius*1.2?L.hi:null,low=[],high=[],mid=[];
+              P.stickers.forEach((s,i)=>(set.has(i)?mid:V.dot(L.axis,s.c)>lo?high:low).push(i));
+              const A=cap(L.axis,lo),B=hi===null?null:cap(L.axis,hi),neg=V.mul(L.axis,-1),black=(q,n,mv)=>q&&v.poly(mv?q.map(R):q,{fill:'#2b2f38',n:mv?R(n):n});
+              const groups=[()=>{low.forEach(i=>stick(i));black(A,L.axis);},
+                ()=>{black(A,neg,true);black(B,L.axis,true);mid.forEach(i=>stick(i,true));},
+                ()=>{high.forEach(i=>stick(i));black(B,neg);}];
+              if(V.dot(v.eye(),L.axis)<0)groups.reverse();groups.forEach(g=>g());
+            }
+            if(opt.labels)for(const s of shapes){const c=V.avg(s.verts);v.label(c,s.n,s.name);}
+            if(m&&t===0){const ds=shapes.flatMap(s=>s.verts.map(p=>V.dot(L.axis,p))),top=Math.max(...ds),outer=L.hi>=radius*1.2||L.hi>=top-1e-4;
+              const ang1=P.angle(m[0],m[1]);
+              if(outer)v.arrow(V.mul(L.axis,top+.04*radius),L.axis,radius*(base.kind==='pyra'||base.kind==='skewb'?.34:.4),ang1,false);
+              else v.arrow(V.mul(L.axis,(L.lo+L.hi)/2),L.axis,radius*(cubeLike?.78:.9),ang1,true);}
+          };
+          v.draw=()=>last&&render(...last);
+          return {render,focus:m=>{if(m){const L=P.layers[m[0]];if(L.depth===0||L.vert||L.name)v.look(L.axis);}},reset:()=>{v.yaw=-35;v.pitch=28;v.draw();}};
+        }
+      };
+    }
+  };
+}
+/* ===== Gear Cube ===== */
+function gearPts(r,cx,cy,start){const a=[[cx,cy]];for(let i=0;i<=12;i++){const f=(start+i*15)*Math.PI/180,q=r*(i%2?1:.8);a.push([cx+q*Math.cos(f),cy-q*Math.sin(f)]);}return a;}
+function gearIcon(A,B,angle,size){return svg('svg',{viewBox:'-50 -50 100 100',width:size,height:size},
+  [[A,0],[B,180]].map(([c,o])=>svg('polygon',{points:pts(gearPts(46,0,0,angle*60+o)),fill:c,stroke:'#111','stroke-width':2})));}
+function gearAdapter(){
+  const G=initGear(),P=G.P;let cc=[0,1,2,3,4,5],corner=G.corners.map(()=>-1),edge=G.edges.map(()=>({piece:-1,angle:-1})),sel=0,cur=0,host,saveCb=()=>{};
+  const colors=CUBE_COLORS.map(c=>c.slice()),hex=c=>colors[c][1],shapes=faceShapes(P);
+  const faceOf=s=>P.stickers[s].face,pname=e=>G.edges[e].map(s=>colors[cc[faceOf(s)]][0]).join(' + '),pcol=e=>G.edges[e].map(s=>hex(cc[faceOf(s)]));
+  const edgeName=e=>G.edges[e].map(s=>P.faces[faceOf(s)].name).join('–');
+  function draw(){
+    host.querySelector('.palette').replaceChildren(...colors.map((c,i)=>h('button',{class:'sw'+(sel===i?' on':''),onclick:()=>{sel=i;draw();}},h('i',{style:'background:'+c[1]}),h('span',{},c[0]),h('small',{},corner.filter(x=>x===i).length+'/4'))));
+    const S=svg('svg',{class:'net'}),place=unfold(shapes,netTree(P)),all=[];
+    for(const sh of shapes){for(const i of sh.stickers){
+        const q=P.stickers[i].poly.map(place[sh.i]);all.push(...q);const ci=G.corners.indexOf(i),ei=G.edges.findIndex(g=>g.includes(i));
+        let fill=EMPTY,cls='st';
+        if(ci>=0){if(corner[ci]>=0)fill=hex(corner[ci]);else cls+=' empty';}
+        else if(ei<0)fill=hex(cc[sh.i]);
+        else{const v=edge[ei],side=G.edges[ei].indexOf(i);if(v.piece>=0&&v.angle>=0){const a=[5,0,1].includes(v.angle)?0:1;fill=pcol(v.piece)[a^side];}else cls+=' empty';cls+=' gearcell'+(ei===cur?' cur':'');}
+        const e=svg('polygon',{points:pts(q),fill,class:cls});
+        e.addEventListener('click',()=>{if(ci>=0)corner[ci]=sel;else if(ei>=0)cur=ei;else cc[sh.i]=sel;saveCb();draw();});S.append(e);
+        if(ei>=0){const m=[0,1].map(k=>q.reduce((a,p)=>a+p[k],0)/4);const t=svg('text',{x:m[0],y:m[1],'font-size':.34,class:'flabel'});t.textContent='G'+(ei+1);S.append(t);}
+      }
+      S.append(svg('polygon',{points:pts(sh.verts.map(place[sh.i])),class:'outline'}));
+      const c=place[sh.i](V.avg(sh.verts)),t=svg('text',{x:c[0],y:c[1],'font-size':sh.name.length>5?.2:.28,class:'flabel'});t.textContent=sh.name;S.append(t);}
+    const xs=all.map(p=>p[0]),ys=all.map(p=>p[1]);S.setAttribute('viewBox',[Math.min(...xs)-.2,Math.min(...ys)-.2,Math.max(...xs)-Math.min(...xs)+.4,Math.max(...ys)-Math.min(...ys)+.4].join(' '));
+    host.querySelector('.board').replaceChildren(S);
+    const v=edge[cur],[f0,f1]=G.edges[cur].map(s=>P.faces[faceOf(s)].name);
+    const panel=host.querySelector('.gearpanel');
+    panel.replaceChildren(h('h3',{},'Gigi G'+(cur+1)+' (tepi '+edgeName(cur)+')'),
+      h('p',{},'1. Pilih pasangan warna gigi ini:'),
+      h('div',{class:'choices'},G.edges.map((_,e)=>{const used=edge.some((x,j)=>j!==cur&&x.piece===e);return h('button',{class:'chip'+(v.piece===e?' on':'')+(used?' used':''),onclick:()=>{v.piece=e;saveCb();draw();}},...pcol(e).map(c=>h('i',{class:'dot',style:'background:'+c})),' '+pname(e));})),
+      v.piece<0?'':h('div',{},h('p',{},'2. Lihat gigi itu tepat dari depan rusuknya, dengan sisi '+f0+' di ATAS dan sisi '+f1+' di BAWAH. Pilih gambar yang sama:'),
+        h('div',{class:'choices'},[0,1,2,3,4,5].map(a=>h('button',{class:'pick'+(v.angle===a?' on':''),onclick:()=>{v.angle=a;saveCb();const n=edge.findIndex(x=>x.piece<0||x.angle<0);if(n>=0)cur=n;draw();}},h('small',{},'↑ '+f0),gearIcon(...pcol(v.piece),a,76),h('small',{},'↓ '+f1))))));
+    const miss=corner.filter(x=>x<0).length,me=edge.filter(x=>x.piece<0||x.angle<0).length;
+    host.querySelector('.left').textContent=miss||me?'Sisa: '+miss+' blok sudut, '+me+' gigi':'Semua sudah diisi';
+  }
+  return {title:'Gear Cube',
+    mount(el,s){host=el;saveCb=s;el.replaceChildren(h('p',{class:'hold',html:'Pegang dengan titik tengah <b>putih di Atas</b> dan <b>hijau di Depan</b> (ketuk titik tengah di peta kalau susunan rubikmu berbeda). Warnai <b>blok sudut</b> di peta, lalu ketuk tiap gigi (G1–G12) dan isi di panel bawah.'}),h('div',{class:'palette'}),h('p',{class:'left'}),h('div',{class:'board'}),h('div',{class:'gearpanel'}));draw();},
+    getData:()=>({cc,corner,edge}),
+    setData(d){if(d&&d.corner){cc=d.cc;corner=d.corner;edge=d.edge;}},
+    fill(kind){
+      cc=[0,1,2,3,4,5];
+      if(kind==='empty'){corner=G.corners.map(()=>-1);edge=G.edges.map(()=>({piece:-1,angle:-1}));}
+      else{let s=G.goal.slice();if(kind==='random')for(let i=0;i<40;i++){const o=new Array(96),p=G.perms[Math.random()*6|0];for(let j=0;j<96;j++)o[p[j]]=s[j];s=o;}
+        corner=G.corners.map((_,i)=>s[i]-1);edge=G.edges.map((_,e)=>{const a=[0,1,2,3,4,5].find(a=>s[24+e*6+a]);return {piece:s[24+e*6+a]-10,angle:a};});}
+      saveCb();draw();
+    },
+    job(){
+      if(new Set(cc).size!==6)throw new UserError('Warna keenam titik tengah harus berbeda.');
+      if(corner.some(c=>c<0))throw new UserError('Masih ada blok sudut yang belum diwarnai.');
+      const e=edge.findIndex(x=>x.piece<0||x.angle<0);if(e>=0){cur=e;draw();throw new UserError('Gigi G'+(e+1)+' belum diisi lengkap (pasangan warna dan gambarnya).');}
+      return {kind:'gear',corners:corner.map(c=>cc.indexOf(c)),edges:edge.map(x=>({...x})),cc:cc.slice()};
+    },
+    player(job){
+      cc=job.cc;
+      const idx=m=>G.moves.findIndex(x=>x.face===m.face&&x.dir===m.dir);
+      const run=(s,m)=>{const o=new Array(96),p=G.perms[idx(m)];for(let j=0;j<96;j++)o[p[j]]=s[j];return o;};
+      return {
+        start(){const s=new Array(96).fill(0);job.corners.forEach((c,i)=>s[i]=c+1);job.edges.forEach((e,i)=>s[24+i*6+e.angle]=10+e.piece);return s;},
+        apply:run,inverse:m=>({face:m.face,dir:-m.dir}),
+        describe(st,m){const a=P.faces[m.face].name,b=P.faces[(m.face+3)%6].name;return {title:'Putar sisi '+a.toUpperCase()+' terhadap sisi '+b.toUpperCase(),sub:'Tahan bagian tengah tetap diam, putar sisi '+a+' 90° '+CW(m.dir)+' (dilihat dari sisi '+a+'). Sisi '+b+' otomatis ikut berputar dan gigi tengah bergulir. Satu langkah = satu “klik” penuh sampai bentuknya kotak lagi.',code:P.faces[m.face].key+(m.dir<0?"'":'')};},
+        view(canvas){
+          const v=new View3D(canvas,2.8);let last;
+          const render=(s,m,t,opt)=>{last=[s,m,t,opt];v.begin();
+            const nA=m?P.faces[m.face].n:[0,1,0],side=p=>!m?1:V.dot(p,nA)>.5?2:V.dot(p,nA)<-.5?0:1;
+            const turn=g=>p=>g===1?p:V.rot(p,nA,(g===2?-1:1)*m.dir*Math.PI/2*t);
+            const order=!m||t===0?[null]:V.dot(v.eye(),nA)>=0?[0,1,2]:[2,1,0];
+            for(const g of order){
+              const R=g===null?p=>p:turn(g);
+              if(g!==null){for(const at of [g===0?-.5:g===2?.5:null,g===1?.5:null,g===1?-.5:null]){if(at===null)continue;
+                const nn=g===1?(at>0?nA:V.mul(nA,-1)):V.mul(nA,at>0?-1:1),pl=[{n:nn,h:Math.abs(at)}].concat(P.faces.map(f=>({n:f.n,h:1.5})));v.poly(planePoly(pl,0).map(R),{fill:'#2b2f38',n:R(nn)});}}
+              P.stickers.forEach((st,i)=>{if(g!==null&&side(st.cubie)!==g)return;const ci=G.corners.indexOf(i),isEdge=G.edges.some(e=>e.includes(i));
+                v.poly(st.poly.map(R),{fill:ci>=0?hex(job.cc[s[ci]-1]):isEdge?'#20232b':hex(job.cc[st.face]),n:R(st.n),inset:.9});});
+              G.edges.map((e,pos)=>{const n0=P.stickers[e[0]].n,n1=P.stickers[e[1]].n,r=V.norm(V.add(n0,n1));return {pos,n0,r,depth:v.rot(R(r))[2]};}).filter(q=>g===null||side(q.r)===g).sort((a,b)=>a.depth-b.depth).forEach(({pos,n0,r})=>{
+                const a=[0,1,2,3,4,5].find(a=>s[24+pos*6+a]),piece=s[24+pos*6+a]-10,u=V.norm(V.sub(n0,V.mul(r,V.dot(n0,r)))),w=V.cross(r,u),c=V.mul(r,2.16);
+                const spin=m&&side(r)===1?m.dir*Math.PI/3*t:0,cols=G.edges[piece].map(x=>hex(job.cc[faceOf(x)]));
+                [[cols[0],0],[cols[1],180]].forEach(([col,o])=>{const q=gearPts(.56,0,0,a*60+o-90).map(([x,y],i)=>{const f=i?Math.atan2(-y,x)+spin:0,d=Math.hypot(x,y);return R(V.add(c,V.add(V.mul(u,d*Math.cos(f)),V.mul(w,d*Math.sin(f)))));});v.poly(q,{fill:col,n:R(r),stroke:'#111',lw:1.2});});});
+            }
+            if(opt.labels)for(const f of P.faces)v.label(V.mul(f.n,1.55),f.n,f.name);
+            if(m&&t===0)v.arrow(V.mul(nA,1.75),nA,1.05,-m.dir*Math.PI/2,false);
+          };
+          v.draw=()=>last&&render(...last);
+          return {render,focus:m=>m&&v.look(P.faces[m.face].n),reset:()=>{v.yaw=-35;v.pitch=28;v.draw();}};
+        }
+      };
+    }
+  };
+}
+/* ===== Rubik's Clock ===== */
+const PIN_NAME=['Kiri-Atas','Kanan-Atas','Kiri-Bawah','Kanan-Bawah'];
+const dialName=d=>['atas','tengah','bawah'][d/3|0]+'-'+['kiri','tengah','kanan'][d%3];
+function clockSVG(vals,o){
+  const S=svg('svg',{viewBox:'0 0 340 340',class:'clock'});
+  S.append(svg('circle',{cx:170,cy:170,r:166,fill:o.back?'#c7d7f5':'#1f2a44'}));
+  vals.forEach((v,d)=>{const x=70+(d%3)*100,y=70+(d/3|0)*100,hi=o.hi&&o.hi.has(d);const g=svg('g',{class:'dial'});
+    g.append(svg('circle',{cx:x,cy:y,r:38,fill:v<0?EMPTY:'#fff',stroke:o.sel===d||hi?'#ff2d95':'#556','stroke-width':o.sel===d||hi?6:2}));
+    for(let i=0;i<12;i++){const a=i*Math.PI/6;g.append(svg('circle',{cx:x+31*Math.sin(a),cy:y-31*Math.cos(a),r:i?1.6:3.2,fill:i?'#667':'#d62a2a'}));}
+    if(v>=0){const a=v*Math.PI/6;g.append(svg('line',{x1:x,y1:y,x2:x+27*Math.sin(a),y2:y-27*Math.cos(a),stroke:'#111','stroke-width':6,'stroke-linecap':'round'}),svg('circle',{cx:x,cy:y,r:5,fill:'#111'}));
+      const t=svg('text',{x,y:y+22,'font-size':17,class:'hour'});t.textContent=v||12;g.append(t);}
+    if(o.onclick)g.addEventListener('click',()=>o.onclick(d));S.append(g);});
+  if(o.pins)[[120,120],[220,120],[120,220],[220,220]].forEach(([x,y],p)=>{const up=o.pins.includes(p);S.append(svg('circle',{cx:x,cy:y,r:up?15:9,fill:up?'#ffd500':'#4a5068',stroke:'#111','stroke-width':3}));
+    const t=svg('text',{x,y:y+5,'font-size':up?15:11,class:'pin'+(up?' up':'')});t.textContent=up?'▲':'▼';S.append(t);});
+  if(o.wheel!==undefined){const [x,y]=[[26,26],[314,26],[26,314],[314,314]][o.wheel];S.append(svg('circle',{cx:x,cy:y,r:22,fill:'#ff2d95',stroke:'#111','stroke-width':3}));
+    const t=svg('text',{x,y:y+8,'font-size':24,class:'hour',fill:'#fff'});t.textContent=o.k>0?'↻':'↺';S.append(t);}
+  return S;
+}
+function clockAdapter(){
+  let st=new Array(18).fill(-1),sel=0,host,saveCb=()=>{};
+  const mirrorOf=i=>{if(i<9&&i in MIRROR)return 9+MIRROR[i];if(i>=9&&(i-9) in MIRROR)return MIRROR[i-9];return -1;};
+  const set=(i,v)=>{st[i]=v;const m=mirrorOf(i);if(m>=0)st[m]=(12-v)%12;};
+  function draw(){
+    const side=b=>h('figure',{},h('figcaption',{},b?'Sisi BELAKANG (setelah jam dibalik kiri ↔ kanan)':'Sisi DEPAN'),clockSVG(st.slice(b*9,b*9+9),{back:b,sel:sel-b*9,onclick:d=>{sel=b*9+d;draw();}}));
+    host.querySelector('.board').replaceChildren(h('div',{class:'clocks'},side(0),side(1)));
+    host.querySelector('.hours').replaceChildren(...[1,2,3,4,5,6,7,8,9,10,11,12].map(n=>h('button',{class:'chip'+(st[sel]===n%12?' on':''),onclick:()=>{set(sel,n%12);for(let i=1;i<=18;i++){const j=(sel+i)%18;if(st[j]<0){sel=j;break;}}saveCb();draw();}},String(n))));
+    const left=st.filter(v=>v<0).length;host.querySelector('.left').textContent='Dipilih: jam '+(sel<9?'depan ':'belakang ')+dialName(sel%9)+(left?' · masih '+left+' kosong':' · semua terisi');
+  }
+  return {title:"Rubik's Clock",
+    mount(el,s){host=el;saveCb=s;el.replaceChildren(h('p',{class:'hold',html:'Pilih satu sisi sebagai <b>Depan</b> dengan angka 12 di atas. Ketuk tiap jam, lalu pilih angka yang ditunjuk jarumnya. Untuk sisi belakang, balik jam ke kiri/kanan (angka 12 tetap di atas). Jam di pojok belakang terisi otomatis karena satu poros dengan pojok depan.'}),h('p',{class:'left'}),h('div',{class:'hours'}),h('div',{class:'board'}));draw();},
+    getData:()=>({st}),setData(d){if(d&&d.st)st=d.st.slice();},
+    fill(kind){st=new Array(18).fill(kind==='empty'?-1:0);if(kind==='random')for(let i=0;i<40;i++)st=clockApply(st,CLOCK_MOVES[Math.random()*14|0],1+(Math.random()*11|0));sel=0;saveCb();draw();},
+    job(){const i=st.indexOf(-1);if(i>=0){sel=i;draw();throw new UserError('Masih ada jam yang belum diisi.');}return {kind:'clock',state:st.slice()};},
+    player(job){
+      const set_=m=>{const s=new Set();for(const p of CLOCK_PINS[m.n])PIN_DIALS[p].forEach(d=>s.add(d));return s;};
+      return {html:true,
+        start:()=>job.state.slice(),apply:(s,x)=>clockApply(s,x.m,x.k),inverse:x=>({m:x.m,k:-x.k}),
+        describe(s,x){const up=CLOCK_PINS[x.m.n],side=x.m.back?'BELAKANG':'DEPAN',D=set_(x.m),d=D.has(4)?4:[...D][0],i=(x.m.back?9:0)+d,after=clockApply(s,x.m,x.k)[i];
+          return {title:'Sisi '+side+': naikkan pin '+(up.length===4?'SEMUA':up.map(p=>PIN_NAME[p]).join(' & '))+(up.length<4?', pin lain ditekan turun':''),
+            sub:'Putar roda pojok '+PIN_NAME[up[0]]+' sampai jam yang ditandai maju '+(x.k>0?x.k:'mundur '+(-x.k))+' angka: jam '+dialName(d)+' berubah dari '+(s[i]||12)+' menjadi '+(after||12)+'.',code:x.m.n+(x.k>0?x.k+'+':(-x.k)+'−')+(x.m.back?' (belakang)':'')};},
+        view(box){return {render(s,x){const b=x?+x.m.back:0;box.replaceChildren(h('figure',{},h('figcaption',{},'Menghadap sisi '+(b?'BELAKANG':'DEPAN')),clockSVG(s.slice(b*9,b*9+9),x?{back:b,pins:CLOCK_PINS[x.m.n],hi:set_(x.m),wheel:CLOCK_PINS[x.m.n][0],k:x.k}:{back:b})),
+          h('figure',{class:'mini'},h('figcaption',{},'Sisi '+(b?'depan':'belakang')),clockSVG(s.slice((1-b)*9,(1-b)*9+9),{back:1-b})));},focus(){},reset(){}};}
+      };
+    }
+  };
+}
+/* ===== Square-1 ===== */
+const SQ_COL=CUBE_COLORS.map(c=>c.slice());
+/* gambar satu lapisan; sudut gambar diukur searah jarum jam dari atas */
+function sqSVG(arr,L,o){
+  const S=svg('svg',{viewBox:'-1.75 -1.75 3.5 3.5',class:'sq'}),off=L?-15:15;
+  const P_=(r,a)=>[r*Math.sin(a*Math.PI/180),-r*Math.cos(a*Math.PI/180)],R1=1/Math.cos(Math.PI/12),k=.74;
+  const piece=(id,start,rot,dim)=>{const c=SQ_PIECES[id],col=i=>o.colors[c[i]][1],w=id<8?60:30,mid=start+w/2+rot,g=svg('g',{opacity:dim?.38:1});
+    const outer=id<8?[P_(R1,mid-30),P_(Math.SQRT2,mid),P_(R1,mid+30)]:[P_(R1,mid-15),P_(R1,mid+15)],inner=outer.map(p=>[p[0]*k,p[1]*k]);
+    const poly=(q,f)=>g.append(svg('polygon',{points:pts(q),fill:f,stroke:'#111','stroke-width':.025,'stroke-linejoin':'round'}));
+    poly([[0,0],...inner],col(0));for(let i=0;i+1<outer.length;i++)poly([inner[i],outer[i],outer[i+1],inner[i+1]],col(i+1));return g;};
+  const draw=(slots,from,to,rot,dim,parent)=>{for(let i=from;i<to;i++){const id=slots[i];if(id===undefined||id<0||(i>from&&slots[i-1]===id)||(id<8&&slots[i+1]!==id&&slots[(i+11)%12]!==id))continue;
+    if(i===0&&slots[11]===id)continue;parent.append(piece(id,off+30*i,rot,dim));}
+    if(from===0&&slots[11]>=0&&slots[0]===slots[11])parent.append(piece(slots[0],off-30,rot,dim));};
+  S.append(svg('circle',{cx:0,cy:0,r:1.55,class:'sqbg'}));
+  if(o.slash){const g=svg('g',{}),sc=Math.abs(1-2*o.slash.t),src=o.slash.t<.5?arr:o.slash.after,ax=off;
+    draw(src,6,12,0,o.hl,S);g.setAttribute('transform',`rotate(${ax}) scale(${Math.max(.04,sc)},1) rotate(${-ax})`);draw(src,0,6,0,false,g);S.append(g);}
+  else draw(arr,0,12,o.rot||0,false,S);
+  const a=P_(1.62,off),b=P_(1.62,off+180);S.append(svg('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],class:'cut'}));
+  if(o.arrow){const s=Math.sign(o.arrow),sp=Math.min(150,Math.abs(o.arrow)*30),q=[];for(let i=0;i<=20;i++)q.push(P_(1.58,s*(i/20-.5)*sp));
+    const e=q[20],d=q[18],an=Math.atan2(e[1]-d[1],e[0]-d[0]),hd=[[e[0]+.2*Math.cos(an),e[1]+.2*Math.sin(an)],[e[0]+.16*Math.cos(an+2.3),e[1]+.16*Math.sin(an+2.3)],[e[0]+.16*Math.cos(an-2.3),e[1]+.16*Math.sin(an-2.3)]];
+    S.append(svg('polyline',{points:pts(q),class:'arc'}),svg('polygon',{points:pts(hd),class:'head'}));}
+  return S;
+}
+function sq1Adapter(){
+  let top=[],bot=[],mid=0,cur=0,colors=SQ_COL.map(c=>c.slice()),host,saveCb=()=>{};
+  const slots=list=>{const a=[];for(const id of list){a.push(id);if(id<8)a.push(id);}return a;};
+  const size=l=>slots(l).length;
+  const label=id=>(id<8?'Sudut ':'Tepi ')+SQ_PIECES[id].map(f=>colors[f][0]).join('/');
+  function icon(id){const S=sqSVG(id<8?[id,id]:[id],0,{colors});S.querySelector('.sqbg').remove();S.querySelector('.cut').remove();const w=id<8?60:30;S.setAttribute('viewBox',id<8?'-.9 -1.55 1.8 1.65':'-.5 -1.15 1 1.25');
+    S.querySelector('polygon')&&[...S.querySelectorAll('g')].forEach(g=>g.setAttribute('transform',`rotate(${-(15+w/2)})`));return S;}
+  function draw(){
+    const layer=(l,L)=>h('figure',{class:cur===L?'on':'',onclick:()=>{cur=L;draw();}},h('figcaption',{},(L?'Lapisan BAWAH':'Lapisan ATAS')+' ('+size(l)+'/12)'),sqSVG(slots(l),L,{colors}),
+      h('div',{class:'row'},h('button',{class:'btn',onclick:e=>{e.stopPropagation();l.pop();saveCb();draw();}},'⌫ Hapus terakhir'),h('button',{class:'btn',onclick:e=>{e.stopPropagation();l.length=0;saveCb();draw();}},'Kosongkan')));
+    host.querySelector('.board').replaceChildren(h('div',{class:'clocks'},layer(top,0),layer(bot,1)));
+    const used=new Set(top.concat(bot)),l=cur?bot:top;
+    host.querySelector('.choices').replaceChildren(...SQ_PIECES.map((_,id)=>h('button',{class:'pick',disabled:used.has(id)||size(l)+(id<8?2:1)>12,title:label(id),onclick:()=>{l.push(id);if(size(l)===12&&size(cur?top:bot)<12)cur=1-cur;saveCb();draw();}},icon(id),h('small',{},label(id)))));
+    host.querySelector('.midrow').replaceChildren(h('b',{},'Lapisan tengah: '),...[['Rata (kotak)',0],['Terbalik / tidak rata',1]].map(([t,v])=>h('button',{class:'chip'+(mid===v?' on':''),onclick:()=>{mid=v;saveCb();draw();}},t)));
+    host.querySelector('.left').textContent='Sedang mengisi lapisan '+(cur?'BAWAH':'ATAS')+'. Ketuk keping sesuai urutan searah jarum jam.';
+  }
+  return {title:'Square-1',
+    mount(el,s){host=el;saveCb=s;el.replaceChildren(h('p',{class:'hold',html:'<b>Cara pegang:</b> lapisan tengah punya dua belahan. Taruh belahan yang <b>tidak ikut berputar</b> di <b>kiri</b>, garis potong membujur dari depan ke belakang. Putar lapisan atas dan bawah sampai garis potong tidak memotong keping.<br><b>Lapisan atas:</b> lihat dari atas. Mulai dari garis potong bagian <b>belakang</b> (garis merah), sebutkan keping satu per satu <b>searah jarum jam</b>.<br><b>Lapisan bawah:</b> gulingkan rubik ke arah belakang sampai bawah menghadapmu (depan berpindah ke belakang), lalu lakukan hal yang sama. Setelah selesai mengisi, kembalikan posisi semula.<br>Pada tiap sudut, pastikan dua warna sampingnya urut seperti di rubikmu.'}),
+      h('div',{class:'midrow row'}),h('p',{class:'left'}),h('div',{class:'board'}),h('div',{class:'choices'}),
+      h('details',{},h('summary',{},'Warna rubikku berbeda? Ubah palet'),h('div',{class:'edit'},colors.map((c,i)=>h('label',{},h('input',{type:'color',value:c[1],oninput:e=>{c[1]=e.target.value;saveCb();draw();}}),h('input',{type:'text',value:c[0],oninput:e=>{c[0]=e.target.value;saveCb();draw();}}),h('small',{},CUBE_FACES[i].name))))));draw();},
+    getData:()=>({top,bot,mid,colors}),setData(d){if(d&&d.top){top=d.top.slice();bot=d.bot.slice();mid=d.mid;colors=d.colors||colors;}},
+    fill(kind){const toList=a=>a.filter((v,i)=>!(i&&a[i-1]===v));
+      if(kind==='empty'){top=[];bot=[];mid=0;}else{let s=SQ_SOLVED;if(kind==='random'){for(let i=0;i<25;){const r=sqRot(s,Math.random()*12|0,Math.random()*12|0);if(sqSlice(r)){s=sqSlash(r);i++;}}if(Math.random()<.5)s=sqSlash(s);}
+        top=toList(s.top);bot=toList(s.bot);mid=s.mid;}cur=0;saveCb();draw();},
+    job(){
+      for(const [l,n] of [[top,'atas'],[bot,'bawah']])if(size(l)!==12)throw new UserError('Lapisan '+n+' baru terisi '+size(l)+' dari 12 bagian.');
+      const s={top:slots(top),bot:slots(bot),mid};checkSq1(s);return {kind:'sq1',state:s,colors:colors.map(c=>c.slice())};},
+    player(job){
+      const amt=v=>v?(Math.abs(v)*30)+'° '+CW(v):'diam';
+      return {html:true,start:()=>({top:job.state.top.slice(),bot:job.state.bot.slice(),mid:job.state.mid}),apply:sqApply,inverse:m=>m.t==='s'?m:{t:'r',x:-m.x,y:-m.y},
+        describe(s,m){if(m.t==='s'){let note='';if(!sqSlice(s))note=' (rapikan dulu posisi lapisan)';return {title:'BELAH ( / ): putar belahan KANAN 180°',sub:'Tahan belahan kiri, putar seluruh belahan kanan (atas, tengah, bawah) setengah putaran.'+note,code:'/'};}
+          return {title:'Putar lapisan ATAS '+amt(m.x)+(m.y?' · lapisan BAWAH '+amt(m.y):' · bawah diam'),sub:'Atas: '+Math.abs(m.x)+' “jam kecil” (30°). Bawah: '+Math.abs(m.y)+' (arah bawah dilihat dari bawah). Cocokkan dengan gambar sebelum lanjut.',code:'('+m.x+', '+m.y+')'};},
+        view(box){return {render(s,m,t){const mk=L=>{const arr=L?s.bot:s.top,o={colors:job.colors,hl:true};
+              if(m&&m.t==='r'){const v=L?m.y:m.x;o.rot=v*30*t;if(!t&&v)o.arrow=v;}
+              if(m&&m.t==='s'){const n=sqSlash(s);o.slash={t,after:L?n.bot:n.top};}
+              return h('figure',{},h('figcaption',{},L?'BAWAH (dilihat dari bawah)':'ATAS'),sqSVG(arr,L,o));};
+            const midNow=m&&m.t==='s'&&t>.5?s.mid^1:s.mid;
+            box.replaceChildren(h('div',{class:'clocks'},mk(0),mk(1)),h('p',{class:'midnote'},'Lapisan tengah saat ini: '+(midNow?'tidak rata':'rata')));},focus(){},reset(){}};}
+      };
+    }
+  };
+}
+/* ===== Rubik modifikasi bentuk ===== */
+const MOD_HINT={
+ mirror:'Mirror Cube dibedakan dari <b>tebal lapisan</b>. Pertama, isi urutan tebal tiap sisi dengan melihat enam keping tengah (1 = paling pendek/tipis, 6 = paling menonjol). Lalu pilih keping di setiap posisi sampai bentuknya sama persis dengan rubikmu.',
+ fisher:'Pegang dengan sisi satu warna di Atas dan Bawah. Posisi "Depan" pada mekanisme adalah <b>rusuk tegak</b> yang menghadapmu (pertemuan dua warna). Samakan dulu warna sisi di pengaturan.',
+ mastermorphix:'Keping tengah mekanisme ada di <b>pertengahan rusuk</b> piramida. Samakan arah pegang dan warna dengan gambar, lalu pilih keping untuk tiap posisi.',
+ axis:'<b>Catatan:</b> ukuran sudut potong Axis Cube pada gambar ini adalah <b>perkiraan</b> dan bisa berbeda dengan produkmu. Cocokkan bentuk keping tengah dulu (pakai pengaturan bentuk), baru isi keping lain.',
+ ghost:'<b>Catatan:</b> bentuk Ghost Cube tiap produsen berbeda, dan gambar ini adalah <b>perkiraan</b>. Kalau bentuk keping tidak bisa disamakan lewat pengaturan, hasil untuk rubikmu tidak bisa dijamin.'};
+function pieceSolid(M,q){
+  const P=M.positions[q];if(P.solid)return P.solid;
+  const region=[];for(let a=0;a<3;a++){const e=[0,0,0];e[a]=1;const m=V.mul(e,-1);if(P.q[a]===1)region.push({n:m,h:-.5});else if(P.q[a]===-1)region.push({n:e,h:-.5});else region.push({n:e,h:.5},{n:m,h:.5});}
+  const cuts=region.map((r,i)=>planePoly([r].concat(M.planes,region.filter((_,j)=>j!==i)),0)).map((poly,i)=>({poly,n:region[i].n,color:null})).filter(s=>s.poly.length>2&&polyArea(s.poly)>.004);
+  return P.solid=P.polys.concat(cuts);
+}
+function modPiece(v,M,c,o){
+  const R=ROTS[c.ri],T=p=>{let r=R(p);if(o.turn)r=o.turn(r);return o.offset?V.sub(r,o.offset):r;},N=n=>{const r=R(n);return o.turn?o.turn(r):r;};
+  for(const s of pieceSolid(M,c.p))v.poly(s.poly.map(T),{fill:o.fill||(s.color||'#272b34'),n:N(s.n),stroke:o.stroke||'#101116',lw:o.lw||1.4,id:o.id,dim:o.dim&&!!s.color});
+}
+const modRadius=M=>Math.max(...M.positions.flatMap(p=>p.polys.flatMap(s=>s.poly.map(V.len))));
+function drawMod(v,M,list,o){ /* list: per posisi {c, ...} */
+  v.begin();const eye=v.eye(),T=o.turn,n=o.axis;
+  const items=M.positions.map((P,q)=>({q,pos:P.q,mv:n?V.dot(n,P.q)>0:false}));
+  const order=a=>{const back=a.mv&&T?T.inv:null;const e=back?back(eye):eye;return V.dot(e,a.pos);};
+  const first=n&&V.dot(eye,n)>0?false:true;
+  items.sort((a,b)=>a.mv!==b.mv?(a.mv===first?-1:1):order(a)-order(b));
+  for(const it of items)modPiece(v,M,list[it.q].c,Object.assign({turn:it.mv&&T?T.f:null},list[it.q].style));
+}
+function viewFor(q){return [-Math.atan2(q[0],q[2]||(q[0]?0:1))*180/Math.PI-18*(q[0]>0?-1:1),q[1]?q[1]*34:24];}
+function modAdapter(id){
+  const D=MODS[id],names=CUBE_FACES.map(f=>f.name);
+  let opts={rank:[1,3,2,6,4,5],colors:D.defaults?D.defaults.slice():undefined,geo:D.geo?{...D.geo}:undefined},M=makeMod(id,opts),pick,sel=0,host,view,saveCb=()=>{};
+  const reset=()=>{pick=M.positions.map((p,q)=>p.type===1||M.choices[q].length===1?0:-1);sel=M.positions.findIndex(p=>p.type===3);};reset();
+  const posName=q=>CUBE_FACES.filter(F=>V.dot(F.n,M.positions[q].q)>0).map(F=>F.name).join('–');
+  const typeName=t=>['','Tengah','Tepi','Sudut'][t];
+  function rankText(c){const R=ROTS[c.ri],home=M.positions[c.p].q;return CUBE_FACES.map((F,f)=>[F,f]).filter(([F])=>V.dot(F.n,home)>0).map(([F,f])=>{const d=R(F.n).map(Math.round),i=CUBE_FACES.findIndex(G=>V.len(V.sub(G.n,d))<.1);return names[i]+' '+opts.rank[f];}).join(' · ');}
+  function draw(){
+    if(view)view.draw();
+    const list=host.querySelector('.poslist');
+    list.replaceChildren(...[3,2,1].map(t=>h('div',{class:'row'},h('b',{},typeName(t)+':'),M.positions.map((p,q)=>p.type!==t?null:h('button',{class:'chip'+(sel===q?' on':'')+(pick[q]>=0?' done':''),onclick:()=>select(q,true)},posName(q))))));
+    const ch=host.querySelector('.choices'),P=M.positions[sel];
+    host.querySelector('.selname').textContent='Posisi terpilih: '+typeName(P.type)+' '+posName(sel)+' — ketuk keping yang bentuknya sama persis di rubikmu';
+    ch.replaceChildren();const used=new Map();pick.forEach((v,q)=>{if(v>=0&&q!==sel&&M.positions[q].type!==1){const c=M.choices[q][v];used.set(c.p,(used.get(c.p)||0)+1);}});
+    const r=Math.max(...M.positions.filter(p=>p.type===P.type).flatMap(p=>{const c=V.avg(p.polys.flatMap(s=>s.poly));return p.polys.flatMap(s=>s.poly.map(x=>V.len(V.sub(x,c))));}))*1.25,[yaw,pitch]=viewFor(P.q),jobs=[];
+    M.choices[sel].forEach((c,i)=>{const cv=h('canvas',{class:'thumb'}),isUsed=used.has(c.p)&&!M.choices[sel].some(x=>x.sig===c.sig&&!used.has(x.p));
+      ch.append(h('button',{class:'pick'+(pick[sel]===i?' on':'')+(isUsed?' used':''),onclick:()=>{pick[sel]=i;saveCb();const nx=pick.findIndex((v,q)=>v<0&&q>sel);const any=nx>=0?nx:pick.indexOf(-1);if(any>=0)select(any,true);else draw();}},cv,h('small',{},id==='mirror'?rankText(c):'Pilihan '+(i+1))));
+      jobs.push(()=>{const v=new View3D(cv,r);v.yaw=yaw;v.pitch=pitch;v.begin();const c0=V.avg(pieceSolid(M,c.p).flatMap(s=>s.poly).map(ROTS[c.ri]));modPiece(v,M,c,{offset:c0});});});
+    requestAnimationFrame(()=>jobs.forEach(f=>f()));
+    const left=pick.filter(v=>v<0).length;host.querySelector('.left').textContent=left?'Masih '+left+' posisi kosong (abu-abu)':'Semua posisi sudah diisi. Periksa lagi arah keping tengah.';
+  }
+  function select(q,turn){sel=q;if(turn&&view)view.look(V.norm(M.positions[q].q));draw();}
+  function options(){
+    const box=h('div',{class:'modopts'});
+    const rebuild=()=>{M=makeMod(id,opts);reset();view.r=modRadius(M);saveCb();mountAll();};
+    if(id==='mirror'){box.append(h('b',{},'Urutan tebal (1 = paling tipis). Sisi berlawanan terisi otomatis agar jumlahnya 7:'));
+      for(const f of [0,2,1])box.append(h('label',{},names[f]+' ',h('select',{onchange:e=>{const v=+e.target.value,old=opts.rank[f],r=opts.rank.slice();
+        const set=(g,x)=>{r[g]=x;r[(g+3)%6]=7-x;};const other=[0,1,2].find(g=>g!==f&&(r[g]===v||r[g]===7-v));if(other!==undefined)set(other,old);set(f,v);opts.rank=r;rebuild();}},[1,2,3,4,5,6].map(v=>h('option',{value:v,selected:opts.rank[f]===v},String(v)))),h('small',{},' (lawannya: '+names[(f+3)%6]+' = '+opts.rank[(f+3)%6]+')')));}
+    if(D.colorNames)D.colorNames.forEach((n,i)=>box.append(h('label',{},h('i',{class:'dot',style:'background:'+CUBE_COLORS[opts.colors[i]][1]}),n+' ',h('select',{onchange:e=>{const v=+e.target.value,j=opts.colors.indexOf(v);if(j>=0)opts.colors[j]=opts.colors[i];opts.colors[i]=v;rebuild();}},CUBE_COLORS.map((c,k)=>h('option',{value:k,selected:opts.colors[i]===k},c[0]))))));
+    if(D.geo){const lab={ry:'Putaran tegak',rx:'Kemiringan depan',rz:'Kemiringan samping',ox:'Geser kanan-kiri',oy:'Geser atas-bawah',oz:'Geser depan-belakang'};
+      box.append(h('b',{},'Pengaturan bentuk (mengubah ini mengosongkan isian):'));
+      for(const k in D.geo){const off=k[0]==='o';box.append(h('label',{},lab[k]+' ',h('input',{type:'range',min:off?-.3:-60,max:off?.3:60,step:off?.02:1,value:opts.geo[k],onchange:e=>{opts.geo[k]=+e.target.value;rebuild();}}),h('small',{},' '+opts.geo[k])));}}
+    return h('details',{open:id==='mirror'||undefined},h('summary',{},'Pengaturan bentuk & warna rubik'),box);
+  }
+  function mountAll(){
+    const canvas=h('canvas',{class:'cube3d'});
+    view=new View3D(canvas,modRadius(M));
+    view.draw=()=>{drawMod(view,M,M.positions.map((p,q)=>({c:pick[q]>=0?M.choices[q][pick[q]]:M.choices[q][0],style:{id:q,fill:pick[q]<0?'#7b8290':undefined,stroke:sel===q?'#ff2d95':undefined,lw:sel===q?3.5:1.4}})),{});
+      for(const F of CUBE_FACES)view.label(V.mul(F.n,view.r*.82),F.n,F.name);};
+    view.onclick=(x,y)=>{const q=view.hit(x,y);if(q!==null)select(q,false);};
+    host.replaceChildren(h('p',{class:'hold',html:MOD_HINT[id]+' <br>Titik tengah menentukan arah pegang: samakan dulu enam keping tengah (termasuk arah putarnya), lalu isi sudut dan tepi. Geser gambar untuk memutar tampilan.'}),options(),canvas,h('p',{class:'left'}),h('div',{class:'poslist'}),h('h3',{class:'selname'}),h('div',{class:'choices'}));
+    requestAnimationFrame(draw);draw();
+  }
+  return {title:D.name,
+    mount(el,s){host=el;saveCb=s;mountAll();},
+    getData:()=>({opts,pick}),
+    setData(d){if(d&&d.pick){opts=d.opts;M=makeMod(id,opts);reset();pick=d.pick.slice();}},
+    fill(kind){
+      if(kind==='empty')reset();
+      else{let s=M.positions.map((_,q)=>({p:q,ri:0}));if(kind==='random')for(let i=0;i<40;i++)s=modTurn(M,s,[initK().P.L(Math.random()*6|0,0),1+(Math.random()*3|0)]);
+        pick=s.map((c,q)=>{const x=M.cands[q].find(y=>y.p===c.p&&y.ri===c.ri);return M.choices[q].findIndex(y=>y.sig===x.sig);});}
+      saveCb();draw();},
+    job(){const m=pick.indexOf(-1);if(m>=0){select(m,true);throw new UserError('Masih ada '+pick.filter(v=>v<0).length+' posisi yang belum dipilih.');}return {kind:'mod',id,opts:JSON.parse(JSON.stringify(opts)),pick:pick.slice()};},
+    player(job){
+      const M=makeMod(id,job.opts),P=initK().P;
+      return {
+        start:()=>job.pick.map((v,q)=>{const c=M.choices[q][v];return {p:c.p,ri:c.ri};}),
+        apply:(s,m)=>modTurn(M,s,m),inverse:m=>[m[0],4-m[1]],
+        describe(s,m){const f=P.layers[m[0]].face,nm=P.faces[f].name,k=m[1];return {title:'Putar sisi '+nm.toUpperCase()+' (lapisan yang keping tengahnya di '+nm+')',sub:(k===2?'180° (setengah putaran)':'90° '+CW(k===1?1:-1))+', dilihat dari sisi '+nm+'. Satu lapisan penuh ikut berputar walaupun bentuknya tidak rata.',code:P.faces[f].key+(k===2?'2':k===3?"'":'')};},
+        view(canvas){const v=new View3D(canvas,modRadius(M)*1.05);let last;
+          const render=(s,m,t,opt)=>{last=[s,m,t,opt];const n=m?P.faces[P.layers[m[0]].face].n:null,ang=m?P.angle(m[0],m[1])*t:0;
+            drawMod(v,M,s.map((c,q)=>({c,style:{dim:m&&!t&&opt.hl&&V.dot(n,M.positions[q].q)<=0}})),{axis:m&&t?n:null,turn:m&&t?{f:p=>V.rot(p,n,ang),inv:p=>V.rot(p,n,-ang)}:null});
+            if(opt.labels)for(const F of CUBE_FACES)v.label(V.mul(F.n,v.r*.8),F.n,F.name);
+            if(m&&!t){const top=Math.max(...M.positions.flatMap(p=>p.polys.flatMap(x=>x.poly.map(y=>V.dot(n,y)))));v.arrow(V.mul(n,Math.min(top,v.r*.9)),n,v.r*.36,P.angle(m[0],m[1]),false);}};
+          v.draw=()=>last&&render(...last);
+          return {render,focus:m=>m&&v.look(P.faces[P.layers[m[0]].face].n),reset:()=>{v.yaw=-35;v.pitch=28;v.draw();}};
+        }
+      };
+    }
+  };
+}
+/* putar satu sisi pada keadaan rubik modifikasi */
+function modTurn(M,s,m){
+  const P=initK().P,n=P.faces[P.layers[m[0]].face].n,ang=P.angle(m[0],m[1]),rot=v=>V.rot(v,n,ang).map(Math.round),out=s.slice();
+  M.positions.forEach((pos,q)=>{if(V.dot(n,pos.q)<=0)return;const t=rot(pos.q),to=M.positions.findIndex(p=>p.q.every((v,i)=>v===t[i])),c=s[q],R=ROTS[c.ri];
+    const img=[[1,0,0],[0,1,0],[0,0,1]].map(b=>rot(R(b)).join());out[to]={p:c.p,ri:ROTS.findIndex(S=>[[1,0,0],[0,1,0],[0,0,1]].every((b,i)=>S(b).join()===img[i]))};});
+  return out;
+}
+/* ===== Halaman utama ===== */
+const CATALOG=[
+ ['Kubus standar','Pilih ukuran kubusmu',Array.from({length:20},(_,i)=>['cube-'+(i+2),(i+2)+'x'+(i+2)])],
+ ['Bangun ruang','Piramida dan dua belas sisi',[['pyra','Pyraminx'],['minx-2','Kilominx'],['minx-3','Megaminx'],['minx-5','Gigaminx'],['minx-7','Teraminx']]],
+ ['Modifikasi bentuk','Mekanisme 3x3 dengan bentuk berbeda',[['mod-mirror','Mirror Cube'],['mod-axis','Axis Cube'],['mod-fisher','Fisher Cube'],['mod-mastermorphix','Mastermorphix'],['mod-ghost','Ghost Cube']]],
+ ['Kuboid (balok)','Rubik yang tidak sama sisi',[['box-3x1x3','1x3x3'],['box-2x3x2','2x2x3'],['box-3x2x3','3x3x2'],['box-3x4x3','3x3x4']]],
+ ['Mekanisme unik','Cara putarnya khusus',[['skewb','Skewb'],['sq1','Square-1'],['gear','Gear Cube'],['clock',"Rubik's Clock"]]]];
+const NAMES={};CATALOG.forEach(c=>c[2].forEach(([id,n])=>NAMES[id]=(c[0]==='Kubus standar'?'Kubus ':c[0].startsWith('Kuboid')?'Balok ':'')+n));
+function makeAdapter(id){
+  const [t,a]=id.split(/-(.+)/);
+  if(t==='cube'){const n=+a;return stickerAdapter({kind:'cube',dim:[n,n,n]},NAMES[id]);}
+  if(t==='box')return stickerAdapter({kind:'box',dim:a.split('x').map(Number)},NAMES[id]);
+  if(t==='minx')return stickerAdapter({kind:'minx',N:+a},NAMES[id]);
+  if(t==='pyra'||t==='skewb')return stickerAdapter({kind:t},NAMES[id]);
+  if(t==='mod')return modAdapter(a);
+  return {sq1:sq1Adapter,gear:gearAdapter,clock:clockAdapter}[t]();
+}
+const store={get(k){try{return JSON.parse(localStorage.getItem('rubik.'+k));}catch(e){return null;}},set(k,v){try{localStorage.setItem('rubik.'+k,JSON.stringify(v));}catch(e){}}};
+let adapter=null,curId=null,session=null,worker=null;
+function show(name){stopPlay();for(const s of ['pick','input','solve'])$('#'+s).hidden=s!==name;
+  document.querySelectorAll('.steps li').forEach(li=>li.classList.toggle('on',li.dataset.s===name));window.scrollTo(0,0);}
+function showPick(){
+  const el=$('#pick');el.replaceChildren();
+  const last=store.get('solve');
+  if(last&&last.id&&NAMES[last.id])el.append(h('div',{class:'resume'},h('span',{},'Ada penyelesaian yang belum selesai: ',h('b',{},NAMES[last.id]),' (langkah '+last.pos+' dari '+last.stages.reduce((n,s)=>n+s.moves.length,0)+')'),h('button',{class:'btn primary',onclick:()=>openPlayer(last)},'Lanjutkan')));
+  for(const [t,d,items] of CATALOG)el.append(h('section',{class:'cat'},h('h2',{},t),h('p',{},d),h('div',{class:'grid'+(items.length>10?' small':'')},items.map(([id,n])=>h('button',{class:'tile',onclick:()=>openInput(id)},n)))));
+  show('pick');
+}
+function showError(msg){const e=$('#error');e.hidden=!msg;e.textContent=msg||'';if(msg)e.scrollIntoView({behavior:'smooth',block:'nearest'});}
+function openInput(id){
+  curId=id;adapter=makeAdapter(id);const d=store.get('input.'+id);
+  try{if(d)adapter.setData(d);}catch(e){adapter=makeAdapter(id);}
+  $('#itile').textContent=NAMES[id];showError('');show('input');
+  adapter.mount($('#ibody'),()=>{store.set('input.'+id,adapter.getData());showError('');});
+}
+const HANDLER="\nself.onmessage=e=>{try{const st=SOLVE(e.data,(a,b)=>self.postMessage({a,b}));self.postMessage({ok:st});}catch(x){self.postMessage({err:x.message,user:x instanceof UserError});}};";
+function runSolver(job,onDone,onFail,onProg){
+  const direct=()=>setTimeout(()=>{try{onDone(SOLVE(job));}catch(x){onFail(x.message,x instanceof UserError);}},60);
+  try{
+    worker=new Worker(URL.createObjectURL(new Blob([$('#core').textContent+HANDLER],{type:'text/javascript'})));
+    worker.onmessage=e=>{const m=e.data;if(m.ok){worker.terminate();onDone(m.ok);}else if(m.err!==undefined){worker.terminate();onFail(m.err,m.user);}else onProg(m.a,m.b);};
+    worker.onerror=e=>{e.preventDefault();worker.terminate();direct();};
+    worker.postMessage(job);
+  }catch(e){direct();}
+}
+function start(){
+  showError('');let job;
+  try{job=adapter.job();}catch(e){showError(e.message);return;}
+  store.set('input.'+curId,adapter.getData());
+  $('#busy').hidden=false;$('#busytext').textContent='Sedang mencari langkah penyelesaian…';$('#bar').style.width='4%';
+  const id=curId;
+  runSolver(job,stages=>{$('#busy').hidden=true;const s={id,job,stages,pos:0};store.set('solve',s);openPlayer(s);},
+    (msg,user)=>{$('#busy').hidden=true;showError(user?msg:'Penyelesaian tidak ditemukan. Biasanya ini karena ada warna yang salah isi, jadi periksa lagi setiap blok. (Rincian: '+msg+')');},
+    (a,b)=>{$('#bar').style.width=Math.round(a/b*100)+'%';$('#busytext').textContent='Menyusun langkah: bagian '+a+' dari '+b+'…';});
+}
+/* ===== Pemutar langkah ===== */
+let anim=null,auto=false,timer=null;
+function openPlayer(s){
+  const ad=makeAdapter(s.id),pl=ad.player(s.job);
+  const moves=[],marks=[];s.stages.forEach((g,i)=>{marks.push(moves.length);for(const m of g.moves)moves.push({m,s:i});});
+  session={s,pl,moves,marks,pos:0,state:pl.start()};
+  show('solve');$('#stitle').textContent=NAMES[s.id];
+  const box=$('#viewer');box.replaceChildren();
+  const target=pl.html?h('div',{class:'htmlview'}):h('canvas',{class:'cube3d'});box.append(target);session.view=pl.view(target);
+  $('#camrow').hidden=!!pl.html;
+  $('#stages').replaceChildren(...s.stages.map((g,i)=>h('li',{},h('button',{class:'stagebtn',onclick:()=>jump(marks[i])},h('b',{},g.name),h('small',{},g.moves.length+' langkah')))));
+  $('#jumpnum').max=moves.length;
+  jump(Math.min(s.pos||0,moves.length));
+}
+const opts=()=>({labels:$('#optlabel').checked,hl:$('#opthl').checked});
+function render(t){const S=session;S.view.render(S.state,S.pos<S.moves.length?S.moves[S.pos].m:null,t||0,opts());}
+function info(){
+  const S=session,n=S.moves.length,done=S.pos>=n;
+  $('#progress').style.width=(n?S.pos/n*100:100)+'%';
+  if(done){$('#stage').textContent='Selesai';$('#count').textContent=n+' dari '+n+' langkah';$('#mtitle').textContent=n?'Rubikmu sudah tersusun!':'Rubik ini sudah dalam keadaan selesai';$('#msub').textContent=n?'Kalau hasilnya belum sama, mundur beberapa langkah untuk mencari putaran yang terlewat, atau isi ulang warna dari kondisi rubik sekarang.':'Tidak ada langkah yang perlu dikerjakan.';$('#code').textContent='✓';$('#chips').replaceChildren();}
+  else{const {m,s}=S.moves[S.pos],d=S.pl.describe(S.state,m),from=S.marks[s],len=S.s.stages[s].moves.length;
+    $('#stage').textContent='Tahap '+(s+1)+' dari '+S.s.stages.length+': '+S.s.stages[s].name;$('#count').textContent='Langkah '+(S.pos+1)+' dari '+n+' (ke-'+(S.pos-from+1)+' dari '+len+' di tahap ini)';
+    $('#mtitle').textContent=d.title;$('#msub').textContent=d.sub;$('#code').textContent=d.code;
+    const a=Math.max(from,S.pos-8),b=Math.min(from+len,a+24),chips=[];let st=S.state;
+    for(let i=a;i<b;i++){let label=String(i+1);const mv=S.moves[i].m;try{label=S.pl.describe(S.state,mv).code;}catch(e){}chips.push(h('button',{class:'chip'+(i===S.pos?' on':i<S.pos?' done':''),title:'Langkah '+(i+1),onclick:()=>jump(i)},label));}
+    $('#chips').replaceChildren(...chips);}
+  document.querySelectorAll('#stages li').forEach((li,i)=>li.classList.toggle('on',!done&&i===S.moves[S.pos].s));
+  $('#bprev').disabled=$('#bfirst').disabled=S.pos===0;$('#bnext').disabled=$('#bauto').disabled=done;
+}
+function save(){session.s.pos=session.pos;store.set('solve',session.s);}
+function settle(){render(0);info();save();if(session.pos<session.moves.length)session.view.focus(session.moves[session.pos].m);}
+function finishAnim(){if(!anim)return;cancelAnimationFrame(anim);anim=null;const S=session;S.state=S.pl.apply(S.state,S.moves[S.pos].m);S.pos++;}
+function jump(to){
+  if(anim){cancelAnimationFrame(anim);anim=null;}const S=session;to=Math.max(0,Math.min(S.moves.length,to|0));
+  while(S.pos<to){S.state=S.pl.apply(S.state,S.moves[S.pos].m);S.pos++;}
+  while(S.pos>to){S.pos--;S.state=S.pl.apply(S.state,S.pl.inverse(S.moves[S.pos].m));}
+  settle();
+}
+function next(){
+  if(anim){finishAnim();settle();return;}const S=session;if(S.pos>=S.moves.length)return;
+  const dur=+$('#speed').value,t0=performance.now();
+  const step=now=>{const t=Math.min(1,Math.max(0,(now-t0)/dur));
+    if(t<1){render(Math.max(.001,t));anim=requestAnimationFrame(step);}else{finishAnim();settle();if(auto){if(S.pos<S.moves.length)timer=setTimeout(next,dur*.9);else stopPlay();}}};
+  anim=requestAnimationFrame(step);
+}
+function stopPlay(){auto=false;clearTimeout(timer);const b=$('#bauto');if(b)b.textContent='⏵ Putar otomatis';if(anim){cancelAnimationFrame(anim);anim=null;if(session)render(0);}}
+function init(){
+  $('#bstart').onclick=start;
+  $('#brandom').onclick=()=>{showError('');adapter.fill('random');};$('#bsolved').onclick=()=>{showError('');adapter.fill('solved');};
+  $('#bclear').onclick=()=>{if(confirm('Kosongkan semua isian?')){showError('');adapter.fill('empty');}};
+  $('#back1').onclick=showPick;$('#back2').onclick=()=>openInput(session.s.id);$('#home2').onclick=showPick;
+  $('#cancel').onclick=()=>{if(worker)worker.terminate();$('#busy').hidden=true;};
+  $('#bnext').onclick=()=>{stopPlay();next();};$('#bprev').onclick=()=>{stopPlay();jump(session.pos-1);};$('#bfirst').onclick=()=>{stopPlay();jump(0);};
+  $('#bauto').onclick=()=>{if(auto){stopPlay();return;}auto=true;$('#bauto').textContent='⏸ Jeda';next();};
+  $('#bjump').onclick=()=>{stopPlay();jump((+$('#jumpnum').value||1)-1);};
+  $('#breset').onclick=()=>session.view.reset();$('#breplay').onclick=()=>{stopPlay();if(session.pos<session.moves.length){const t0=performance.now(),dur=+$('#speed').value*1.4;const step=now=>{const t=Math.min(1,Math.max(0,(now-t0)/dur));render(t<1?Math.max(.001,t):0);anim=t<1?requestAnimationFrame(step):null;};anim=requestAnimationFrame(step);}};
+  $('#optlabel').onchange=$('#opthl').onchange=()=>render(0);
+  document.addEventListener('keydown',e=>{if($('#solve').hidden||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();stopPlay();next();}else if(e.key==='ArrowLeft'){e.preventDefault();stopPlay();jump(session.pos-1);}});
+  showPick();
+}
+init();
+</script>
+</body>
+</html>
